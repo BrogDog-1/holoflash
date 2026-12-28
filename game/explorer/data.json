@@ -1,0 +1,496 @@
+{
+ "generated_utc": "2026-12-28T21:48:31.208377+00:00",
+ "height": 6444,
+ "bestblock": "00000059c51264da1f868f0d70d6e8b3b796b089fba4bee9bf20852eb953ee2d",
+ "supply_hlf": 322200.0,
+ "genesis": "00001edbd573be96e9942d6fefe6c5c843f205364dc7a4bd655865b6faf278ee",
+ "founder_address": "HPqMM2k21gtfuy5XxT2RG6yNjCbu8kjAYp",
+ "founder_balance_hlf": 321150.00004966,
+ "pool_address": "HQdMjueGtxpL3B97Qjm5iQtNv4M1yJA6UC",
+ "pool_wallet_balance_hlf": 998.49998199,
+ "recent_blocks": [
+  {
+   "height": 6444,
+   "hash": "00000059c51264da1f868f0d70d6e8b3b796b089fba4bee9bf20852eb953ee2d",
+   "time": 1798494483,
+   "txs": 1,
+   "txids": [
+    "48ddb8ca6a1fb2e6c412e60d25282910b2652499c430636c275df821c7f7c3db"
+   ]
+  },
+  {
+   "height": 6443,
+   "hash": "00000027aa5fa93bd7c73d8fa7909220cfe2831724d1883aa4db9864404d1d80",
+   "time": 1798494455,
+   "txs": 1,
+   "txids": [
+    "65c8de1e30b918c73ef86bc6ce471b8ae50157f00464d8078ede86d0756c0379"
+   ]
+  },
+  {
+   "height": 6442,
+   "hash": "0000000d3bd134b415f5bdf2c4c7e5f368dc5d3e559a3b15430f9b00c3b168f6",
+   "time": 1798494432,
+   "txs": 1,
+   "txids": [
+    "665c27ba8893c2a67a69ea7d2eb0a2687283fc29312be8759cfeefbb7862f000"
+   ]
+  },
+  {
+   "height": 6441,
+   "hash": "000000677b89f1b74140f7e9bdc3eea85a685111e0a5f1829a7351defbc3e227",
+   "time": 1798494427,
+   "txs": 1,
+   "txids": [
+    "6b88f17902affb98323f690f0fba0b591aa09ac165af72d877cd024a60abb6af"
+   ]
+  },
+  {
+   "height": 6440,
+   "hash": "00000014d23908dfe9f737d7c71b6e2182a48025f3ceb95a88440ca63bcca2d6",
+   "time": 1798494427,
+   "txs": 1,
+   "txids": [
+    "e3b53400464d059285aee01d34a68810bc64b58165debaeebf9a725921437261"
+   ]
+  },
+  {
+   "height": 6439,
+   "hash": "00000029a0d7d59bb623093b049fd962f7fab37e7026c9621ce300fd611880a0",
+   "time": 1798494422,
+   "txs": 1,
+   "txids": [
+    "d389cfaafffd53ece291e84387138a3c2118588572f44487efbf96c72662c46e"
+   ]
+  },
+  {
+   "height": 6438,
+   "hash": "00000074516808a99a3f7d683c884c5474df72999e72df7d41edf03db4ba37e0",
+   "time": 1798494421,
+   "txs": 1,
+   "txids": [
+    "863cfcfddf2d4cb06f4dc7b6aa72055dbbabe2323118acce58b326897c1f6905"
+   ]
+  },
+  {
+   "height": 6437,
+   "hash": "0000007c4ea5e9e0a381871de4c0a1a0f66d65d96dd6a93fbba50c1caadb481c",
+   "time": 1798494381,
+   "txs": 1,
+   "txids": [
+    "eaff7f4d50e497d499834a58ae95ec030f5b4c81b6d4f2637a69fc456be2f971"
+   ]
+  },
+  {
+   "height": 6436,
+   "hash": "00000081489faf97b028f2fe1ab767d19e491ee7edc281a887f42f0a4903d351",
+   "time": 1798494368,
+   "txs": 1,
+   "txids": [
+    "c9eadbade211317376e7adf114f0cdf8c6241820d92a7b3c1de6f992902fb749"
+   ]
+  },
+  {
+   "height": 6435,
+   "hash": "0000005351c628c183a2516c2c9058134d47b10cd401dfe0561c257476376ac8",
+   "time": 1798484048,
+   "txs": 1,
+   "txids": [
+    "4a4fb629562daa5c419259ed7ef397795cbd875c4f3e7201b7299a96beb86b2a"
+   ]
+  },
+  {
+   "height": 6434,
+   "hash": "000000865a8b6711f9923950d7faeef81f195ebce785af52130f15fb991f3042",
+   "time": 1798483986,
+   "txs": 1,
+   "txids": [
+    "267e6ce0513a51f4dfb253eec4629ba21c43a06c7e5627692eb267096124db00"
+   ]
+  },
+  {
+   "height": 6433,
+   "hash": "0000006a01b0ee30abfd6f1794d8d8df583cd81306bf542b333c96c88248b843",
+   "time": 1798483979,
+   "txs": 1,
+   "txids": [
+    "91ec9f20511830d0a55a9b422f7d1578d16cc6d092a51abd0efdfae304398aa8"
+   ]
+  },
+  {
+   "height": 6432,
+   "hash": "00000071c0f9a63f75c9134929ef8f4be43c502f3cf7546cd1d01498a6e8ffea",
+   "time": 1798483970,
+   "txs": 1,
+   "txids": [
+    "cb5898414a77dbd98fa5bc3022a67789cb0f305cf70f1ce5e2c81684a36efaf7"
+   ]
+  },
+  {
+   "height": 6431,
+   "hash": "000000046b1cc59ea942c16167147889811960eb821f82e0c92626d3c7755b0d",
+   "time": 1798483962,
+   "txs": 1,
+   "txids": [
+    "20d1dcc68c2e208c74e420694bbf454e4fe099cc59dd0899de9daec090bf325e"
+   ]
+  },
+  {
+   "height": 6430,
+   "hash": "0000005e0c512bb92e74cff8a76b04e43b6250cb30bc673762599d24212ed1d8",
+   "time": 1798483955,
+   "txs": 1,
+   "txids": [
+    "c7c5abd2901396055496db4cb30d062a07cfcfa9e33f0ead333be93c521f67fd"
+   ]
+  },
+  {
+   "height": 6429,
+   "hash": "00000064d27eb441b6f464f738d8c6f3c2b9f7199ed3e7a40c64480022f0c7ed",
+   "time": 1798483954,
+   "txs": 1,
+   "txids": [
+    "8e10448a797ea4fe564ed1fd10fe2afc083a1406d30838a46366a39eaced94c0"
+   ]
+  },
+  {
+   "height": 6428,
+   "hash": "0000004b8c0da78aa115f6b1c0a6e07b64f5ab0f83dc9a59105a569c004358ca",
+   "time": 1798483947,
+   "txs": 1,
+   "txids": [
+    "7a6c765ce831232422c7603063438bc2408c37576788d610afda9bd73d8a867e"
+   ]
+  },
+  {
+   "height": 6427,
+   "hash": "00000078291c886f0b77062eb496b09356d996e03e44d5b275b45fd272b1e960",
+   "time": 1798483927,
+   "txs": 1,
+   "txids": [
+    "9f6352efb99131ff50e9489c79bf6699d07f3e7743c59a9b92d065814c03cca0"
+   ]
+  },
+  {
+   "height": 6426,
+   "hash": "00000029d5c2f4f50adcbfe79bf2f0e40631ad01ee76f9f2912dbd30aa0232c7",
+   "time": 1798483912,
+   "txs": 1,
+   "txids": [
+    "7bbac1ccce5c97fcb4728b30d02b613be5fa81693bf9874e8b08a6792eb92d3b"
+   ]
+  },
+  {
+   "height": 6425,
+   "hash": "000000229aba86370f1ba026e5f513d037dd2cf4d41a0e701888821e90a9f337",
+   "time": 1798483896,
+   "txs": 1,
+   "txids": [
+    "056c4e92d8fde0f00ff40b54969dde7475343527ea77035af1ffeb89fc6aea4a"
+   ]
+  },
+  {
+   "height": 6424,
+   "hash": "0000002b14fa237c9cc97ddd79b68b738ef40aeebcd340e45290adaecbef44c8",
+   "time": 1798483886,
+   "txs": 1,
+   "txids": [
+    "65b966682d0d351f9a7b19cd6ac11da940fd77971f08c49530ffb7c190838db8"
+   ]
+  },
+  {
+   "height": 6423,
+   "hash": "0000005af438e107741c71e1c134979ef79ecbda8a752bb77df06def9879242d",
+   "time": 1798483870,
+   "txs": 1,
+   "txids": [
+    "ab149ca39111c063195f24d3b1c135d3254079ad227949f5ea7a1bd7841238e2"
+   ]
+  },
+  {
+   "height": 6422,
+   "hash": "000000285deb3db8876d6b68893cea98ca8eeab72df999647121989abfdbbbe6",
+   "time": 1798483838,
+   "txs": 1,
+   "txids": [
+    "f1499c38dbafa73d54531d1e20336e31562144bd144e7725bc8e71c067e7ace8"
+   ]
+  },
+  {
+   "height": 6421,
+   "hash": "0000006cb5492ee3be0fe218190b67bf687f8515f47c6110814ffeee2250b447",
+   "time": 1798483829,
+   "txs": 1,
+   "txids": [
+    "36de456c7c6bbca0ae1a28366aa876aa5c117db52114025327a181bd8d67ead5"
+   ]
+  },
+  {
+   "height": 6420,
+   "hash": "000000502d2b16f84cf877d88744fb32f2d29d5c915606da0b3b8270b7bf96d4",
+   "time": 1798483816,
+   "txs": 1,
+   "txids": [
+    "d87b96212ec8603ac81f363d66a0503f4bc43e2846a1903a6996d4a24f3c2b13"
+   ]
+  },
+  {
+   "height": 6419,
+   "hash": "0000000cf3b6d99436d6ed40e0e03674e539376cdd514ccff279c79afe1d6a94",
+   "time": 1798483816,
+   "txs": 1,
+   "txids": [
+    "6c8ee58f9da4346b62897ff6b986a44ebfd0349ce3da09cb5989222708a4eb78"
+   ]
+  },
+  {
+   "height": 6418,
+   "hash": "00000082f0978f55224a0e6cee0e9f4f04d8c87c498931ae5a53cb596b55dabb",
+   "time": 1798483815,
+   "txs": 1,
+   "txids": [
+    "e2f36a10693a09f105f15b66aed0038be16d5cd8e3a4a5372a300c1fd603b9bc"
+   ]
+  },
+  {
+   "height": 6417,
+   "hash": "000000875ab66ed746bd091457746ec80a984bebbc5e4e841b01b7f113a22fbc",
+   "time": 1798483803,
+   "txs": 1,
+   "txids": [
+    "db9ad0ac839da694157b02644ed9baa1d54c0af2dc01031e23f66365d1206627"
+   ]
+  },
+  {
+   "height": 6416,
+   "hash": "0000005f4751c57d9c132f3aef8b7a9d9eeb468da34ad1d0c79d1871c336de10",
+   "time": 1798483757,
+   "txs": 1,
+   "txids": [
+    "9f0be90a6ac3e4167c8b3dac9f3e2e0b8a7ce5b9849cb3a756dd3e4ead4b9009"
+   ]
+  },
+  {
+   "height": 6415,
+   "hash": "0000002e839a641b1be243ab7f94662d46b370f24df7075405a0a444590e0e62",
+   "time": 1798483741,
+   "txs": 1,
+   "txids": [
+    "d1fa12e83ac1cd5ec37933138265d42a985ec8763233340d6dfdd6ddd0714c65"
+   ]
+  },
+  {
+   "height": 6414,
+   "hash": "0000005a8f9227c627a46dbc6f4c5730d5a988f34780821dc56da07bac419958",
+   "time": 1798483706,
+   "txs": 1,
+   "txids": [
+    "73cbe8db0fd1617e0d18f4be8cf6a8fd0e391dad045877ffcc2ce45a7a7d25b6"
+   ]
+  },
+  {
+   "height": 6413,
+   "hash": "00000063814bcff944bcbc0137ab0d58517732e33cbdb1ce31c9a219fc576d90",
+   "time": 1798483702,
+   "txs": 1,
+   "txids": [
+    "10120df30f76a875829c10ff8218f9251ff5ddf72c7a85ae5a5060e5bf33aa75"
+   ]
+  },
+  {
+   "height": 6412,
+   "hash": "0000007558e75040c9afc26fb6d2ce3bc98a4ade258175220de3470655b68335",
+   "time": 1798483701,
+   "txs": 1,
+   "txids": [
+    "e8fb4fc7fb265f1edf91dcaafd6a56cd05bf87db7bae0ea0f3ebaaa014e3d1c4"
+   ]
+  },
+  {
+   "height": 6411,
+   "hash": "00000038917a574269b08a9e0f1d2d9d96ae4bbf29dbf0d8b48f0de74699fc67",
+   "time": 1798483691,
+   "txs": 1,
+   "txids": [
+    "b4ce9344ab8817f3577ed42824a0441bc304910c3f9505369ae2ae310296d41d"
+   ]
+  },
+  {
+   "height": 6410,
+   "hash": "00000087e5123a73949cd54dffbc9198ee885fc7f725db107cb966f79c7c4c44",
+   "time": 1798483688,
+   "txs": 1,
+   "txids": [
+    "1a6ec6d11bd4793922b1e2e8dfa981f411231826c7e557d91d66a51b7b49af03"
+   ]
+  },
+  {
+   "height": 6409,
+   "hash": "0000000bf1a9abdae9160bd692c9b30e5a91cb57409684af5a4a6293c5e65f65",
+   "time": 1798483676,
+   "txs": 1,
+   "txids": [
+    "7892d38cd72a86278093d7ab0256845580393690aad2a34506f0f55bc88d3c4b"
+   ]
+  },
+  {
+   "height": 6408,
+   "hash": "0000003c7e8215151228d5d8865e24c95653d4e9051984bdcf266cb860191d91",
+   "time": 1798483665,
+   "txs": 1,
+   "txids": [
+    "0734ce833ce2897e6315dd6a33e378dd651f944e2c4986cbcba52b32982b2417"
+   ]
+  },
+  {
+   "height": 6407,
+   "hash": "0000001d8e52ab2adb6b2b1fc31a1f1b9f631db5b418aae38dc867107d13803b",
+   "time": 1798483648,
+   "txs": 1,
+   "txids": [
+    "2199e47f4eb84934376db821e34174a934f3ce2b1fe4b0ec47a7bd6e0675f504"
+   ]
+  },
+  {
+   "height": 6406,
+   "hash": "0000007094b91226774e2958262cb39f766813445097046868f937e01797e58a",
+   "time": 1798483638,
+   "txs": 1,
+   "txids": [
+    "11fcc44284625d7551a2bf74a545ebc375a3a7f20007732130f37432462dee08"
+   ]
+  },
+  {
+   "height": 6405,
+   "hash": "00000082b88d3549065a06fd1d394628c8cf0caff3f6e3900ce9e1cd8b08dc2b",
+   "time": 1798483637,
+   "txs": 1,
+   "txids": [
+    "4b49f4f3ccbc2decc2219c247d42e3add91ec4345e79e176660c4e1bbb4f3ea0"
+   ]
+  },
+  {
+   "height": 6404,
+   "hash": "000000798e07080c5897071bf1b02ee6c4208bb1f0c4fb9eec1c4a2ce051c6d4",
+   "time": 1798483636,
+   "txs": 1,
+   "txids": [
+    "977bdfb3349bc01dee1f5826d7da295d0c7ca36b9c4276246d0ceca066df3645"
+   ]
+  },
+  {
+   "height": 6403,
+   "hash": "0000008132805d3f7c5386b1bd7970707f169b8bcb1447767fec1ef46e19d848",
+   "time": 1798483624,
+   "txs": 1,
+   "txids": [
+    "bfbd55729190ca76163bea1285c31c0df7ff092beedc641a8a633010b3112e96"
+   ]
+  },
+  {
+   "height": 6402,
+   "hash": "000000323a57c9d4c938b7148a0bd30904a447d2cfd4503f882a39145c20c3d3",
+   "time": 1798483620,
+   "txs": 1,
+   "txids": [
+    "bda92b119233587ef3732668c9e23fcba216413d31a1580fe618792a6cf52d8e"
+   ]
+  },
+  {
+   "height": 6401,
+   "hash": "000000710137756ac03b9acf29c03c087b8e5bec5abbca79fbb166fadbfd7db9",
+   "time": 1798483619,
+   "txs": 1,
+   "txids": [
+    "82a820c7a8ab33d6fd0dfd592248f0285f09ba481b005225f95ac56258777730"
+   ]
+  },
+  {
+   "height": 6400,
+   "hash": "0000000363bf3e057e31b0703b1ff36780cdaa9968b9d0be97027c00d0e98e57",
+   "time": 1798483601,
+   "txs": 1,
+   "txids": [
+    "180e724842630228dae4adfbe27af44fe31910fc534dfd1a3f18658cabac476e"
+   ]
+  },
+  {
+   "height": 6399,
+   "hash": "000000626963ef68905467b06b8b839b92d3114d9cc61fbedff2f99035026913",
+   "time": 1798483600,
+   "txs": 1,
+   "txids": [
+    "a7d6ecc079a05be278f3a56531cb995a2aa815c3c60fc8bb087f4fc78be24f18"
+   ]
+  },
+  {
+   "height": 6398,
+   "hash": "0000000aa176371c939e6658c1aa4ed74ffe821da1e9a0ccb1cbb05f6afd3591",
+   "time": 1798483581,
+   "txs": 1,
+   "txids": [
+    "dbbc74891a6958d98c2938d47d3d9efc8f90d549fc7b421a84e9829793ce2f78"
+   ]
+  },
+  {
+   "height": 6397,
+   "hash": "0000001da6bafbad4cbc4526e19f7cbee765c3a41c345fc5a922e6dac53026f1",
+   "time": 1798483572,
+   "txs": 1,
+   "txids": [
+    "6805dd816375d80aa3e86f31339653bad77905a02de5f9b799793e77dfaef80c"
+   ]
+  },
+  {
+   "height": 6396,
+   "hash": "0000004c93b93f4b00582c4d25c2a4a8d47cc4909b5f694fef98a2873d3ab870",
+   "time": 1798483571,
+   "txs": 1,
+   "txids": [
+    "fb9912322b4b5a76e24cfe4c1b5cfb006e32e261352da3ea782ef1cd8e12daf3"
+   ]
+  },
+  {
+   "height": 6395,
+   "hash": "00000035d3246cfd6d0a87a4dec61eba5a7bc2959291994745403f00effb8f01",
+   "time": 1798483543,
+   "txs": 1,
+   "txids": [
+    "0b0e7dd67e2c12677e878f54fa7494f89dc8c4b107e1dc4b2d5bd967a7304663"
+   ]
+  }
+ ],
+ "non_coinbase_txs": [
+  {
+   "height": 6324,
+   "txid": "f70ef3be991b92edb92201c605fbecec5de70d98c116dd70dbc8dfecdd15c0c0",
+   "block": "000000305a577c7cacffb05ce052eca63cc0a9c8eb7dc1990c36661942147e86",
+   "time": 1798482610
+  },
+  {
+   "height": 6324,
+   "txid": "021cd6863300bbeefa16226224c33b66af61cb0a5b44f833b7c6dcef54dbdd02",
+   "block": "000000305a577c7cacffb05ce052eca63cc0a9c8eb7dc1990c36661942147e86",
+   "time": 1798482610
+  },
+  {
+   "height": 4907,
+   "txid": "3d3f2bf79fc67a00c10b17b7260fbd5522725a780b85a77d0e0cbcf74c8e348e",
+   "block": "000000909b4194ef9d01a2d575d46f6b25ca16e97e3278e362244f7fce5e03f9",
+   "time": 1798475192
+  },
+  {
+   "height": 4905,
+   "txid": "e22bb282ba8aa333bbe98740fd20b5b4bc0bdc42e8ab729a9c6c00525afae7a3",
+   "block": "00000113acfa05d0bc0926d653a203f993a3ba8cb874957e09a180c57c376381",
+   "time": 1798475157
+  },
+  {
+   "height": 4826,
+   "txid": "d5ce2d2d4cb757109da10ac6e226b29e1d269f4f878c1548fbf733b6d7492032",
+   "block": "00000155065ad3fa3b5d75bcc47caedbdcea91acae48d37a372c59ab17c1325f",
+   "time": 1798474510
+  }
+ ],
+ "note": "Snapshot exported from founder node; chain has no public seed yet, so this is not independently synced. Early history preserved."
+}

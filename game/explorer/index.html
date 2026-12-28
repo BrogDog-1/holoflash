@@ -1,0 +1,16 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Holoflash Explorer</title><style>body{font-family:system-ui;background:#07031a;color:#eee;margin:0;padding:20px;max-width:900px;margin:auto}h1{color:#b388ff}.card{background:#150b33;border:1px solid #3b2a7a;border-radius:14px;padding:16px;margin:12px 0;word-break:break-all}input{width:100%;padding:12px;border-radius:10px;border:1px solid #555;background:#0d0625;color:#fff;box-sizing:border-box}small{color:#aaa}a{color:#7dd3fc}</style></head><body>
+<h1>⛓️ Holoflash Explorer</h1><p><a href="../">← Mining game</a></p>
+<div class="card" id="summary">Loading chain snapshot…</div>
+<input id="q" placeholder="Search height, block hash, or txid">
+<div class="card" id="result"></div>
+<div class="card"><h3>Recent blocks</h3><div id="blocks"></div></div>
+<div class="card"><h3>All non-coinbase transactions</h3><div id="txs"></div></div>
+<script>
+let D;fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+summary.innerHTML=`<b>Height:</b> ${d.height}<br><b>Supply:</b> ${d.supply_hlf.toLocaleString()} HLF<br><b>Genesis:</b> ${d.genesis}<br><b>Best block:</b> ${d.bestblock}<br><b>Founder:</b> ${d.founder_address}<br><b>Founder balance:</b> ${d.founder_balance_hlf.toLocaleString()} HLF<br><b>Game pool wallet:</b> ${d.pool_wallet_balance_hlf} HLF<br><small>Snapshot ${d.generated_utc}. ${d.note}</small>`;
+blocks.innerHTML=d.recent_blocks.map(b=>`#${b.height} · ${b.txs} tx · ${new Date(b.time*1000).toLocaleString()}<br><small>${b.hash}</small>`).join('<hr>');
+txs.innerHTML=d.non_coinbase_txs.map(t=>`Block #${t.height}<br><small>${t.txid}</small>`).join('<hr>')||'None';
+});
+q.oninput=()=>{if(!D)return;let v=q.value.trim().toLowerCase();let b=D.recent_blocks.find(x=>x.height==v||x.hash==v);let t=D.non_coinbase_txs.find(x=>x.txid==v);
+result.textContent=b?`Block #${b.height} ${b.hash} (${b.txs} tx)`:t?`Tx ${t.txid} in block #${t.height}`:v?'Not in snapshot (recent 50 blocks + all non-coinbase txs)':''};
+</script></body></html>
