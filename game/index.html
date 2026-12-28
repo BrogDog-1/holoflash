@@ -78,21 +78,13 @@
     <div class="t" style="font-weight:800">🌱 Create your Holoflash wallet — 12-word seed phrase</div>
     <p style="color:#c7d2fe;font-size:13px;margin:6px 0">
       Your wallet is a <b>12-word seed phrase</b> generated <b>on your device only</b>.
-      The seed, private key, and passphrase are <b>never sent to the server</b> — the server
+      <b>No password needed.</b> The seed and private key are <b>never sent to the server</b> — the server
       only ever sees your public address. Write the 12 words down offline, in order.
       <b>Anyone with those 12 words can spend your HLF.</b> Never screenshot, share, or type
-      them into any other site. Lose the words and the coins are gone forever — no reset.
-      A copy is also stored on this device encrypted with your passphrase
-      (PBKDF2 + AES-256-GCM) and downloaded as an encrypted backup file.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <input id="walletPass" type="password" autocomplete="new-password" placeholder="Encrypted-storage passphrase (min 8 chars)"
-        style="flex:1;min-width:200px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-      <input id="walletPass2" type="password" autocomplete="new-password" placeholder="Repeat passphrase"
-        style="flex:1;min-width:200px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-    </div>
+      them into any other site. Lose the words and the coins are gone forever — no reset,
+      no password recovery. The 12 words are your only backup.</p>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
       <button id="genWalletBtn" style="flex:1;text-align:center">🌱 Generate 12-word seed wallet</button>
-      <button id="dlBackupBtn" style="flex:1;text-align:center" disabled>⬇ Re-download encrypted backup</button>
     </div>
     <div id="seedBox" style="display:none;margin-top:12px;background:rgba(0,0,0,.45);border:1px solid rgba(245,158,11,.6);border-radius:12px;padding:12px">
       <div style="font-weight:800;color:#fde68a">⚠️ Write these 12 words down now, in order. This is your wallet.</div>
@@ -115,10 +107,10 @@
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
       <button id="seedRestoreBtn" style="flex:1;text-align:center">🌱 Restore from seed phrase</button>
     </div>
-    <div class="t" style="font-weight:800;font-size:14px;margin-top:14px">Or restore encrypted backup file</div>
+    <div class="t" style="font-weight:800;font-size:14px;margin-top:14px">Optional: restore an old encrypted backup file</div>
     <p style="color:#c7d2fe;font-size:13px;margin:6px 0">
-      Pick your encrypted backup file and enter its passphrase. Decryption happens
-      on your device; nothing is uploaded.</p>
+      Only for backups made before seed wallets. Pick the file and enter its passphrase.
+      Decryption happens on your device; nothing is uploaded. New seed wallets need no password.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <input id="restoreFile" type="file" accept=".json,application/json"
         style="flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
@@ -156,7 +148,7 @@
 <script>
 // Holoflash client-side wallet: 12-word BIP39 seed phrase, generated and
 // kept ONLY on the player's device. The game server only ever receives the
-// public address -- never the seed, private key, or passphrase.
+// public address -- never the seed or private key. No password required.
 // Derivation: BIP39 seed (PBKDF2-HMAC-SHA512, 2048, salt "mnemonic", no
 // BIP39 passphrase) -> BIP32 path m/44'/0'/0'/0/0.
 // Encrypted storage/backup: PBKDF2-SHA256 (310k) + AES-256-GCM via WebCrypto.
@@ -712,26 +704,20 @@ function adoptWallet(wallet,backup){
   try{localStorage.setItem('hlf-addr',wallet.address)}catch(e){}
   if(backup){try{localStorage.setItem('hlf-encrypted-backup',JSON.stringify(backup))}catch(e){}}
   $('walletAddr').innerHTML='Your address: <b>'+wallet.address+'</b><br>SegWit: '+wallet.bech32Address;
-  $('dlBackupBtn').disabled=!backup;
+  const dl=$('dlBackupBtn'); if(dl)dl.disabled=!backup;
   $('showWifBtn').disabled=false;
   $('wifOut').textContent='';
 }
 $('genWalletBtn').onclick=async()=>{
-  const p1=$('walletPass').value,p2=$('walletPass2').value;
-  if(p1.length<8){walletStatus('⚠️ Passphrase must be at least 8 characters (longer is better).');return}
-  if(p1!==p2){walletStatus('⚠️ Passphrases do not match.');return}
   try{
-    walletStatus('🌱 Generating 12-word seed wallet on your device…');
+    walletStatus('🌱 Generating 12-word seed wallet on your device — no password needed…');
     const wallet=await HLFWallet.generateSeedWallet();
-    const backup=await HLFWallet.encryptBackup(wallet,p1);
-    adoptWallet(wallet,backup);
-    downloadBackup(backup);
-    $('walletPass').value='';$('walletPass2').value='';
+    adoptWallet(wallet,null);
     $('seedWords').innerHTML=wallet.mnemonic.split(' ').map((w,i)=>
       '<div style="background:rgba(255,255,255,.07);border-radius:8px;padding:8px"><span style="color:#a5b4fc">'+(i+1)+'.</span> '+w+'</div>').join('');
     $('seedSaved').checked=false; $('hideSeedBtn').disabled=true;
     $('seedBox').style.display='block';
-    walletStatus('✅ Seed wallet created. Write the 12 words down offline NOW, then confirm below. Encrypted backup also downloaded. Your address is filled in below: start mining, then claim to it.');
+    walletStatus('✅ Seed wallet created — no password. Write the 12 words down offline NOW, then confirm below. They are your only backup. Your address is filled in below: start mining, then claim to it.');
     log('🌱 Seed wallet created locally: '+wallet.address);
   }catch(e){walletStatus('⚠️ '+e.message)}
 };
@@ -739,7 +725,7 @@ $('seedSaved').onchange=()=>{$('hideSeedBtn').disabled=!$('seedSaved').checked};
 $('hideSeedBtn').onclick=()=>{
   $('seedWords').innerHTML=''; $('seedBox').style.display='none';
   if(currentWallet)currentWallet.mnemonic=null;
-  walletStatus('✅ Seed hidden. Restore anytime with your 12 words or encrypted backup.');
+  walletStatus('✅ Seed hidden. Restore anytime with your 12 words.');
 };
 $('seedRestoreBtn').onclick=async()=>{
   try{
@@ -751,7 +737,7 @@ $('seedRestoreBtn').onclick=async()=>{
     log('🌱 Wallet restored from seed: '+wallet.address);
   }catch(e){walletStatus('⚠️ Restore failed: '+e.message)}
 };
-$('dlBackupBtn').onclick=()=>{
+if($('dlBackupBtn'))$('dlBackupBtn').onclick=()=>{
   try{
     const raw=localStorage.getItem('hlf-encrypted-backup');
     if(!raw){walletStatus('⚠️ No encrypted backup stored on this device.');return}
@@ -781,7 +767,7 @@ try{
   if(raw){
     const backup=JSON.parse(raw);
     $('walletAddr').innerHTML='Saved wallet on this device: <b>'+backup.address+'</b>';
-    $('dlBackupBtn').disabled=false;
+    const dl2=$('dlBackupBtn'); if(dl2)dl2.disabled=false;
     if(!addrEl.value)addrEl.value=backup.address;
   }
 }catch(e){}
