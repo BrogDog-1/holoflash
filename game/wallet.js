@@ -363,6 +363,338 @@
     return wallet;
   }
 
+  // ---- Send HLF: build + sign transactions ON THIS DEVICE ----
+  // The seed/private key never leave the device. The server is only asked
+  // for public UTXOs of an address and to broadcast an already-signed raw
+  // transaction (which anyone could broadcast; it contains no secrets).
+  function hmacSha256(key, data) {
+    var k = key.length > 64 ? sha256(key) : key;
+    var ipad = new Uint8Array(64), opad = new Uint8Array(64);
+    for (var i = 0; i < 64; i++) { var b = i < k.length ? k[i] : 0; ipad[i] = b ^ 0x36; opad[i] = b ^ 0x5c; }
+    return sha256(concat(opad, sha256(concat(ipad, data))));
+  }
+  function modN(a) { var r = a % N; return r < 0n ? r + N : r; }
+  function invN(a) { var e = N - 2n, r = 1n, base = modN(a);
+    while (e > 0n) { if (e & 1n) r = modN(r * base); base = modN(base * base); e >>= 1n; } return r; }
+  function derInt(n) { var b = []; var x = n;
+    if (x === 0n) b = [0]; else { while (x > 0n) { b.unshift(Number(x & 255n)); x >>= 8n; } }
+    if (b[0] & 0x80) b.unshift(0); return new Uint8Array(b); }
+  function ecdsaSign(privBytes, hashBytes) { // RFC6979 deterministic, low-S, DER
+    var d = bytesToBigInt(privBytes), z = modN(bytesToBigInt(hashBytes));
+    var bx = concat(privBytes, bigIntTo32(z));
+    var v = new Uint8Array(32).fill(1), k = new Uint8Array(32).fill(0);
+    k = hmacSha256(k, concat(v, new Uint8Array([0]), bx)); v = hmacSha256(k, v);
+    k = hmacSha256(k, concat(v, new Uint8Array([1]), bx)); v = hmacSha256(k, v);
+    while (true) {
+      v = hmacSha256(k, v);
+      var cand = bytesToBigInt(v);
+      if (cand >= 1n && cand < N) {
+        var R = scalarMult(cand), r = modN(R.x);
+        if (r !== 0n) {
+          var s = modN(invN(cand) * modN(z + modN(r * d)));
+          if (s !== 0n) {
+            if (s > N / 2n) s = N - s;
+            var rb = derInt(r), sb = derInt(s);
+            return concat(new Uint8Array([0x30, rb.length + sb.length + 4, 0x02, rb.length]), rb,
+                          new Uint8Array([0x02, sb.length]), sb);
+          }
+        }
+      }
+      k = hmacSha256(k, concat(v, new Uint8Array([0]))); v = hmacSha256(k, v);
+    }
+  }
+  function bech32Decode(addr) {
+    var pos = addr.lastIndexOf('1'); if (pos < 1) throw new Error('bad_bech32');
+    var hrp = addr.slice(0, pos), dataPart = addr.slice(pos + 1);
+    if (hrp !== PARAMS.bech32Hrp) throw new Error('not_a_holoflash_address');
+    var data = [];
+    for (var i = 0; i < dataPart.length; i++) {
+      var v = BECH.indexOf(dataPart[i]); if (v < 0) throw new Error('bad_bech32');
+      data.push(v);
+    }
+    var hrpExpand = [];
+    for (var j = 0; j < hrp.length; j++) hrpExpand.push(hrp.charCodeAt(j) >> 5);
+    hrpExpand.push(0);
+    for (var m = 0; m < hrp.length; m++) hrpExpand.push(hrp.charCodeAt(m) & 31);
+    if (bech32Polymod(hrpExpand.concat(data)) !== 1) throw new Error('bad_bech32_checksum');
+    var payload = data.slice(0, -6);
+    if (payload[0] !== 0) throw new Error('unsupported_witness_version');
+    var program = convertBits(payload.slice(1), 5, 8, false);
+    if (program.length !== 20 && program.length !== 32) throw new Error('bad_witness_program');
+    return new Uint8Array(program);
+  }
+  function scriptForAddress(addr) {
+    addr = String(addr || '').trim();
+    if (addr.indexOf(PARAMS.bech32Hrp + '1') === 0) {
+      var prog = bech32Decode(addr);
+      return { type: prog.length === 20 ? 'p2wpkh' : 'p2wsh',
+               hash160Hex: prog.length === 20 ? hex(prog) : null,
+               script: concat(new Uint8Array([0, prog.length]), prog) };
+    }
+    var payload = base58CheckDecode(addr);
+    if (payload.length !== 21) throw new Error('bad_address');
+    var h = payload.slice(1);
+    if (payload[0] === PARAMS.pubkeyPrefix)
+      return { type: 'p2pkh', hash160Hex: hex(h),
+               script: concat(new Uint8Array([0x76, 0xa9, 0x14]), h, new Uint8Array([0x88, 0xac])) };
+    if (payload[0] === PARAMS.scriptPrefix)
+      return { type: 'p2sh', hash160Hex: hex(h),
+               script: concat(new Uint8Array([0xa9, 0x14]), h, new Uint8Array([0x87])) };
+    throw new Error('not_a_holoflash_address');
+  }
+  function parseAmountToSat(str) {
+    var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(String(str || '').trim());
+    if (!m) throw new Error('bad_amount');
+    var sat = parseInt(m[1], 10) * 100000000 + parseInt(((m[2] || '') + '00000000').slice(0, 8), 10);
+    if (!(sat > 0)) throw new Error('bad_amount');
+    return sat;
+  }
+  function varint(n) {
+    if (n < 0xfd) return new Uint8Array([n]);
+    if (n <= 0xffff) return new Uint8Array([0xfd, n & 255, (n >> 8) & 255]);
+    return new Uint8Array([0xfe, n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]);
+  }
+  function le32(n) { return new Uint8Array([n & 255, (n >> 8) & 255, (n >> 16) & 255, (n >>> 24) & 255]); }
+  function le64(n) { var out = new Uint8Array(8), x = BigInt(n);
+    for (var i = 0; i < 8; i++) { out[i] = Number(x & 255n); x >>= 8n; } return out; }
+  function pushData(bytes) {
+    if (bytes.length < 0x4c) return concat(new Uint8Array([bytes.length]), bytes);
+    return concat(new Uint8Array([0x4c, bytes.length]), bytes);
+  }
+  function buildSignedTx(opts) {
+    // opts: {wallet, utxos:[{txid,vout,amount_sat,scriptPubKey}], toAddress,
+    //        amountSat, feeRateSatVb (default 1), changeAddress (default wallet.address)}
+    var wallet = opts.wallet, amountSat = opts.amountSat;
+    var feeRate = opts.feeRateSatVb || 1;
+    if (!wallet || !wallet.privateKeyHex) throw new Error('wallet_not_unlocked_restore_seed');
+    if (!(amountSat >= 546)) throw new Error('amount_below_dust_0.00000546');
+    var dest = scriptForAddress(opts.toAddress);
+    var changeInfo = scriptForAddress(opts.changeAddress || wallet.address);
+    var p2pkhScript = scriptForAddress(wallet.address).script;
+    var p2wpkhScript = scriptForAddress(wallet.bech32Address).script;
+    var candidates = (opts.utxos || []).map(function (u) {
+      var kind = u.scriptPubKey === hex(p2pkhScript) ? 'legacy'
+               : u.scriptPubKey === hex(p2wpkhScript) ? 'segwit' : null;
+      return { txid: u.txid, vout: u.vout, amountSat: u.amount_sat, kind: kind };
+    }).filter(function (u) { return u.kind && u.amountSat > 0; })
+      .sort(function (a, b) { return b.amountSat - a.amountSat; });
+    function estFee(inputs, nOutputs, outScripts) {
+      var vb = 10 + inputs.reduce(function (s, u) { return s + (u.kind === 'segwit' ? 68 : 148); }, 0);
+      outScripts.forEach(function (sc) { vb += 9 + sc.length; });
+      if (inputs.some(function (u) { return u.kind === 'segwit'; })) vb += 1;
+      return Math.ceil(vb * feeRate);
+    }
+    var selected = [], totalIn = 0, fee = 0;
+    for (var i = 0; i < candidates.length; i++) {
+      selected.push(candidates[i]); totalIn += candidates[i].amountSat;
+      fee = estFee(selected, 2, [dest.script, changeInfo.script]);
+      if (totalIn >= amountSat + fee) break;
+    }
+    if (totalIn < amountSat + fee)
+      throw new Error('insufficient_onchain_balance_have_' + (totalIn / 1e8) + '_hlf');
+    var changeSat = totalIn - amountSat - fee;
+    var outputs = [{ script: dest.script, amountSat: amountSat }];
+    if (changeSat >= 546) outputs.push({ script: changeInfo.script, amountSat: changeSat });
+    else { fee = totalIn - amountSat; changeSat = 0; }
+    var anySegwit = selected.some(function (u) { return u.kind === 'segwit'; });
+    function serialize(scriptSigs, witnesses, withWitness) {
+      var parts = [le32(2)];
+      if (withWitness) parts.push(new Uint8Array([0, 1]));
+      parts.push(varint(selected.length));
+      selected.forEach(function (u, idx) {
+        parts.push(unhex(u.txid).reverse(), le32(u.vout));
+        var ss = scriptSigs ? scriptSigs[idx] : new Uint8Array(0);
+        parts.push(varint(ss.length), ss, le32(0xffffffff));
+      });
+      parts.push(varint(outputs.length));
+      outputs.forEach(function (o) { parts.push(le64(o.amountSat), varint(o.script.length), o.script); });
+      if (withWitness) selected.forEach(function (u, idx) {
+        var wit = witnesses[idx] || [];
+        parts.push(varint(wit.length));
+        wit.forEach(function (item) { parts.push(varint(item.length), item); });
+      });
+      parts.push(le32(0));
+      return concat.apply(null, parts);
+    }
+    var priv = unhex(wallet.privateKeyHex), pub = unhex(wallet.publicKeyHex);
+    var scriptSigs = selected.map(function () { return new Uint8Array(0); });
+    var witnesses = selected.map(function () { return []; });
+    // BIP143 precomputed hashes
+    var hashPrevouts = sha256(sha256(concat.apply(null, selected.map(function (u) {
+      return concat(unhex(u.txid).reverse(), le32(u.vout)); }))));
+    var hashSequence = sha256(sha256(concat.apply(null, selected.map(function () { return le32(0xffffffff); }))));
+    var hashOutputs = sha256(sha256(concat.apply(null, outputs.map(function (o) {
+      return concat(le64(o.amountSat), varint(o.script.length), o.script); }))));
+    selected.forEach(function (u, idx) {
+      var sighash;
+      if (u.kind === 'segwit') {
+        var pre = concat(le32(2), hashPrevouts, hashSequence,
+          unhex(u.txid).reverse(), le32(u.vout),
+          varint(p2pkhScript.length), p2pkhScript, le64(u.amountSat), le32(0xffffffff),
+          hashOutputs, le32(0), le32(1));
+        sighash = sha256(sha256(pre));
+      } else {
+        var ss = selected.map(function (_, j) { return j === idx ? p2pkhScript : new Uint8Array(0); });
+        sighash = sha256(sha256(concat(serialize(ss, null, false), le32(1))));
+      }
+      var sig = concat(ecdsaSign(priv, sighash), new Uint8Array([1])); // SIGHASH_ALL
+      if (u.kind === 'segwit') witnesses[idx] = [sig, pub];
+      else scriptSigs[idx] = concat(pushData(sig), pushData(pub));
+    });
+    var stripped = serialize(scriptSigs, null, false);
+    var raw = anySegwit ? serialize(scriptSigs, witnesses, true) : stripped;
+    var txid = hex(sha256(sha256(stripped)).reverse());
+    return { rawtx: hex(raw), txid: txid, feeSat: fee, changeSat: changeSat,
+             inputCount: selected.length, amountSat: amountSat };
+  }
+
+  // ---- QR code (byte mode, ECC level M, versions 1-10) for Receive ----
+  var QR_EC_PER_BLOCK_M = [0,10,16,26,18,24,16,18,22,22,26];
+  var QR_NUM_BLOCKS_M   = [0,1,1,1,2,2,4,4,4,5,5];
+  var QR_ALIGN = [null,null,[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+  var QR_GF_EXP = [], QR_GF_LOG = [];
+  (function () { var x = 1;
+    for (var i = 0; i < 255; i++) { QR_GF_EXP[i] = x; QR_GF_LOG[x] = i;
+      x <<= 1; if (x & 0x100) x ^= 0x11d; }
+    for (var j = 255; j < 512; j++) QR_GF_EXP[j] = QR_GF_EXP[j - 255];
+  })();
+  function qrRsDivisor(degree) {
+    var result = new Array(degree).fill(0); result[degree - 1] = 1; var root = 1;
+    for (var i = 0; i < degree; i++) {
+      for (var j = 0; j < result.length; j++) {
+        result[j] = result[j] ? QR_GF_EXP[QR_GF_LOG[result[j]] + QR_GF_LOG[root]] : 0;
+        if (j + 1 < result.length) result[j] ^= result[j + 1];
+      }
+      root = QR_GF_EXP[QR_GF_LOG[root] + QR_GF_LOG[2]];
+    }
+    return result;
+  }
+  function qrRsRemainder(data, divisor) {
+    var result = new Array(divisor.length).fill(0);
+    data.forEach(function (b) {
+      var factor = b ^ result.shift(); result.push(0);
+      divisor.forEach(function (coef, i) {
+        if (coef && factor) result[i] ^= QR_GF_EXP[QR_GF_LOG[coef] + QR_GF_LOG[factor]];
+      });
+    });
+    return result;
+  }
+  function qrRawDataModules(ver) {
+    var result = (16 * ver + 128) * ver + 64;
+    if (ver >= 2) {
+      var numAlign = Math.floor(ver / 7) + 2;
+      result -= (25 * numAlign - 10) * numAlign - 55;
+      if (ver >= 7) result -= 36;
+    }
+    return result;
+  }
+  function qrModules(text) {
+    var bytes = Array.from(new TextEncoder().encode(text));
+    var ver = 0, dataCw = 0;
+    for (var v = 1; v <= 10; v++) {
+      var dcw = Math.floor(qrRawDataModules(v) / 8) - QR_EC_PER_BLOCK_M[v] * QR_NUM_BLOCKS_M[v];
+      var ccBits = v <= 9 ? 8 : 16;
+      if (4 + ccBits + bytes.length * 8 <= dcw * 8) { ver = v; dataCw = dcw; break; }
+    }
+    if (!ver) throw new Error('qr_text_too_long');
+    var bits = [];
+    function pushBits(val, len) { for (var i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1); }
+    pushBits(0x4, 4); pushBits(bytes.length, ver <= 9 ? 8 : 16);
+    bytes.forEach(function (b) { pushBits(b, 8); });
+    var capBits = dataCw * 8;
+    pushBits(0, Math.min(4, capBits - bits.length));
+    while (bits.length % 8) bits.push(0);
+    for (var pad = 0xec; bits.length < capBits; pad ^= 0xec ^ 0x11) pushBits(pad, 8);
+    var data = [];
+    for (var i = 0; i < bits.length; i += 8)
+      data.push(bits.slice(i, i + 8).reduce(function (a, b) { return (a << 1) | b; }, 0));
+    // Split into blocks, add ECC, interleave
+    var numBlocks = QR_NUM_BLOCKS_M[ver], eccLen = QR_EC_PER_BLOCK_M[ver];
+    var rawCw = Math.floor(qrRawDataModules(ver) / 8);
+    var numShort = numBlocks - rawCw % numBlocks;
+    var shortLen = Math.floor(rawCw / numBlocks);
+    var divisor = qrRsDivisor(eccLen), blocks = [], k = 0;
+    for (var bi = 0; bi < numBlocks; bi++) {
+      var datLen = shortLen - eccLen + (bi < numShort ? 0 : 1);
+      var block = data.slice(k, k + datLen); k += datLen;
+      var ecc = qrRsRemainder(block, divisor);
+      if (bi < numShort) block.push(0); // dummy pad, skipped in interleave
+      blocks.push(block.concat(ecc));
+    }
+    var codewords = [];
+    for (var ci = 0; ci < blocks[blocks.length - 1].length; ci++)
+      blocks.forEach(function (block, bj) {
+        if (ci !== shortLen - eccLen || bj >= numShort) codewords.push(block[ci]);
+      });
+    // Matrix
+    var size = ver * 4 + 17;
+    var mod = [], isFunc = [];
+    for (var y = 0; y < size; y++) { mod.push(new Array(size).fill(false)); isFunc.push(new Array(size).fill(false)); }
+    function setFunc(x, yy, dark) { if (0 <= x && x < size && 0 <= yy && yy < size) { mod[yy][x] = dark; isFunc[yy][x] = true; } }
+    for (var t = 0; t < size; t++) { setFunc(6, t, t % 2 === 0); setFunc(t, 6, t % 2 === 0); }
+    function finder(x, yy) {
+      for (var dy = -4; dy <= 4; dy++) for (var dx = -4; dx <= 4; dx++) {
+        var dist = Math.max(Math.abs(dx), Math.abs(dy));
+        setFunc(x + dx, yy + dy, dist !== 2 && dist !== 4);
+      }
+    }
+    finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+    var align = QR_ALIGN[ver] || [];
+    align.forEach(function (ax) { align.forEach(function (ay) {
+      var skip = (ax === align[0] && ay === align[0]) ||
+                 (ax === align[0] && ay === align[align.length - 1]) ||
+                 (ax === align[align.length - 1] && ay === align[0]);
+      if (skip) return;
+      for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++)
+        setFunc(ax + dx, ay + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+    }); });
+    // Reserve format bits (drawn after mask choice; mask 0 fixed, valid QR)
+    function drawFormat(mask) {
+      var dataBits = mask; // ECC M format bits = 0
+      var rem = dataBits;
+      for (var i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >>> 9) * 0x537);
+      var bitsFmt = ((dataBits << 10) | rem) ^ 0x5412;
+      function getBit(x, i) { return ((x >>> i) & 1) !== 0; }
+      for (var i2 = 0; i2 <= 5; i2++) setFunc(8, i2, getBit(bitsFmt, i2));
+      setFunc(8, 7, getBit(bitsFmt, 6)); setFunc(8, 8, getBit(bitsFmt, 7)); setFunc(7, 8, getBit(bitsFmt, 8));
+      for (var i3 = 9; i3 < 15; i3++) setFunc(14 - i3, 8, getBit(bitsFmt, i3));
+      for (var i4 = 0; i4 < 8; i4++) setFunc(size - 1 - i4, 8, getBit(bitsFmt, i4));
+      for (var i5 = 8; i5 < 15; i5++) setFunc(8, size - 15 + i5, getBit(bitsFmt, i5));
+      setFunc(8, size - 8, true);
+    }
+    drawFormat(0);
+    if (ver >= 7) {
+      var rem2 = ver;
+      for (var vi = 0; vi < 12; vi++) rem2 = (rem2 << 1) ^ ((rem2 >>> 11) * 0x1f25);
+      var vbits = (ver << 12) | rem2;
+      for (var vj = 0; vj < 18; vj++) {
+        var dark = ((vbits >>> vj) & 1) !== 0;
+        setFunc(size - 11 + vj % 3, Math.floor(vj / 3), dark);
+        setFunc(Math.floor(vj / 3), size - 11 + vj % 3, dark);
+      }
+    }
+    // Place data bits zigzag with mask 0: (x+y) even -> flip
+    var allBits = [];
+    codewords.forEach(function (b) { for (var i = 7; i >= 0; i--) allBits.push((b >>> i) & 1); });
+    var bitIdx = 0;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var j2 = 0; j2 < 2; j2++) {
+          var x = right - j2;
+          var upward = ((right + 1) & 2) === 0;
+          var yy2 = upward ? size - 1 - vert : vert;
+          if (!isFunc[yy2][x]) {
+            var bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+            if ((x + yy2) % 2 === 0) bit ^= 1;
+            mod[yy2][x] = bit === 1;
+          }
+        }
+      }
+    }
+    return { size: size, version: ver, modules: mod };
+  }
+
   var api = { PARAMS: PARAMS, sha256: sha256, ripemd160: ripemd160, hash160: hash160,
     base58CheckEncode: base58CheckEncode, base58CheckDecode: base58CheckDecode,
     bech32Address: bech32Address, walletFromPrivateKey: walletFromPrivateKey,
@@ -373,6 +705,8 @@
     mnemonicToSeed: mnemonicToSeed, bip32Master: bip32Master, derivePath: derivePath,
     walletFromMnemonic: walletFromMnemonic, generateSeedWallet: generateSeedWallet,
     encryptBackup: encryptBackup, decryptBackup: decryptBackup,
+    scriptForAddress: scriptForAddress, parseAmountToSat: parseAmountToSat,
+    buildSignedTx: buildSignedTx, qrModules: qrModules, ecdsaSign: ecdsaSign,
     hex: hex, unhex: unhex };
   global.HLFWallet = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
