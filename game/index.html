@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Holoflash Mining Game</title>
+<meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#050816;color:#eef2ff;min-height:100vh;
+    background-image:radial-gradient(900px 500px at 20% -10%,rgba(124,58,237,.45),transparent 60%),
+                     radial-gradient(900px 500px at 90% 0%,rgba(56,189,248,.35),transparent 60%),
+                     linear-gradient(180deg,#050816,#0a1030)}
+  .wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
+  header{text-align:center;padding:18px 0 6px}
+  .coin{width:150px;height:150px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;
+    background:conic-gradient(from 210deg,#7c3aed,#2563eb,#06b6d4,#7c3aed);
+    box-shadow:0 0 0 6px rgba(124,58,237,.25),0 0 55px rgba(56,189,248,.55),inset 0 0 35px rgba(0,0,0,.55);
+    transition:transform .06s ease}
+  .coin:active{transform:scale(.94)}
+  .coin span{font-size:64px;font-weight:900;text-shadow:0 0 18px #38bdf8}
+  h1{font-size:34px;letter-spacing:.5px}
+  h1 b{background:linear-gradient(90deg,#c084fc,#38bdf8);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sub{color:#a5b4fc;margin-top:4px}
+  .warn{margin:16px auto;max-width:760px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.55);
+    color:#fde68a;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+  .card{background:rgba(255,255,255,.06);border:1px solid rgba(165,180,252,.25);border-radius:14px;padding:14px;text-align:center}
+  .card .v{font-size:24px;font-weight:800}
+  .card .k{color:#a5b4fc;font-size:12px;text-transform:uppercase;letter-spacing:.08em;margin-top:2px}
+  .bar{height:16px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;border:1px solid rgba(165,180,252,.3)}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#7c3aed,#38bdf8);transition:width .15s}
+  .row{display:flex;justify-content:space-between;color:#c7d2fe;font-size:13px;margin:6px 2px 18px}
+  .shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+  button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid rgba(56,189,248,.5);
+    background:linear-gradient(180deg,rgba(37,99,235,.35),rgba(124,58,237,.35));color:#fff;padding:14px;text-align:left}
+  button:hover{filter:brightness(1.2)} button:disabled{opacity:.4;cursor:not-allowed}
+  button .t{font-weight:800;font-size:16px} button .d{color:#c7d2fe;font-size:13px;margin:3px 0}
+  button .c{color:#fde68a;font-weight:700;font-size:13px}
+  #log{margin-top:18px;background:rgba(0,0,0,.35);border:1px solid rgba(165,180,252,.25);border-radius:12px;
+    padding:12px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:#a5f3fc;min-height:96px;white-space:pre-wrap}
+  .float{position:fixed;pointer-events:none;font-weight:900;color:#7dd3fc;text-shadow:0 0 10px #2563eb;animation:up .8s ease-out forwards;z-index:9}
+  @keyframes up{to{transform:translateY(-70px);opacity:0}}
+  footer{color:#818cf8;font-size:12.5px;text-align:center;margin-top:22px;line-height:1.6}
+  a{color:#7dd3fc}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="coin" id="coin" title="Tap to mine"><img src="../logo.svg" alt="Holoflash (HLF) logo" style="width:100%;height:100%;object-fit:cover;border-radius:50%"></div>
+    <h1><b>HOLOFLASH</b> Mining Game</h1>
+    <div class="sub">Tap the coin. Mine game blocks. Earn toward real HLF payouts.</div>
+  </header>
+
+  <div class="warn">⚡ <b>Real HLF payouts are live.</b> Enter your Holoflash address and start real mining:
+  your browser solves proof-of-work shares, each share credits <b>0.1 HLF</b> to your server balance,
+  and you claim what you mine (1–10 HLF per claim, manual approval, daily caps).
+  Payouts come from a capped 1,000 HLF pool and are recorded <b>on the Holoflash chain</b>.
+  Tap-game points below are just for fun and upgrades — real HLF is earned by share mining.
+  HLF has no market price yet; never enter a private key or wallet file here, address only.</div>
+
+  <div class="grid">
+    <div class="card"><div class="v" id="bal">0</div><div class="k">Game points</div></div>
+    <div class="card"><div class="v" id="height">0</div><div class="k">Game blocks</div></div>
+    <div class="card"><div class="v" id="hps">1</div><div class="k">Hashes / tap</div></div>
+    <div class="card"><div class="v" id="auto">0</div><div class="k">Auto hash / sec</div></div>
+    <div class="card"><div class="v" id="diff">100</div><div class="k">Hashes / block</div></div>
+  </div>
+
+  <div class="bar"><i id="prog"></i></div>
+  <div class="row"><span id="progText">0 / 100 hashes to next block</span><span>Block reward: <b id="reward">50</b> game points</span></div>
+
+  <div class="shop" id="shop"></div>
+  <div id="log"></div>
+  <div class="card" style="margin-top:16px;text-align:left">
+    <div class="t" style="font-weight:800">Mine &amp; claim real HLF</div>
+    <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Your Holoflash address (starts with H or hlf1). Balances persist on the server — claim what you mine, anytime. Address only, never a private key.</p>
+    <input id="addr" placeholder="H... or hlf1..." style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button id="mineBtn" style="flex:1;text-align:center">▶ Start real mining</button>
+      <button id="balBtn" style="flex:1;text-align:center">Check balance</button>
+    </div>
+    <p style="color:#eef2ff;font-size:15px;margin:10px 0 0">Real balance: <b id="realBal">—</b> HLF · Shares mined: <b id="shares">0</b></p>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <input id="claimAmt" type="number" min="1" max="10" step="0.1" value="1" style="width:110px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
+      <button id="claimBtn" style="flex:1;text-align:center">Claim HLF</button>
+    </div>
+    <p id="claimStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
+  </div>
+
+  <footer>
+    Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a><br>
+  </footer>
+</div>
+
+<script>
+const UPGRADES=[
+ {id:'pick', icon:'⛏️', name:'Better Pick', desc:'+1 hash per tap', base:25, mult:1.6, apply:s=>s.perTap+=1},
+ {id:'cpu',  icon:'💻', name:'CPU Miner',   desc:'+2 auto hash/sec', base:60, mult:1.7, apply:s=>s.auto+=2},
+ {id:'gpu',  icon:'🎮', name:'GPU Rig',     desc:'+15 auto hash/sec', base:400, mult:1.8, apply:s=>s.auto+=15},
+ {id:'asic', icon:'🏭', name:'ASIC Miner',  desc:'+120 auto hash/sec', base:2500, mult:1.9, apply:s=>s.auto+=120},
+ {id:'farm', icon:'⚡', name:'Mining Farm', desc:'+1,000 auto hash/sec', base:18000, mult:2.0, apply:s=>s.auto+=1000},
+];
+let S=load();
+function fresh(){return{bal:0,height:0,perTap:1,auto:0,hashes:0,owned:{}}}
+function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem('hlf-game')||'{}'))}catch(e){return fresh()}}
+function save(){try{localStorage.setItem('hlf-game',JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.floor(n).toLocaleString('en-US');
+function needed(){return Math.floor(100*Math.pow(1.35,S.height))}      // difficulty rises per block
+function reward(){return 50}                                            // mirrors real HLF block reward
+function cost(u){return Math.floor(u.base*Math.pow(u.mult,S.owned[u.id]||0))}
+function log(msg){const el=$('log');el.textContent=(msg+'\n'+el.textContent).split('\n').slice(0,6).join('\n')}
+function addHashes(n){
+  S.hashes+=n;
+  while(S.hashes>=needed()){
+    S.hashes-=needed(); S.height++; S.bal+=reward();
+    log('🧱 Block '+fmt(S.height)+' mined! +'+reward()+' game points  hash: 0000'+Math.random().toString(16).slice(2,14)+'…');
+  }
+  render();
+}
+function render(){
+  $('bal').textContent=fmt(S.bal); $('height').textContent=fmt(S.height);
+  $('hps').textContent=fmt(S.perTap); $('auto').textContent=fmt(S.auto);
+  $('diff').textContent=fmt(needed()); $('reward').textContent=reward();
+  $('prog').style.width=Math.min(100,S.hashes/needed()*100)+'%';
+  $('progText').textContent=fmt(S.hashes)+' / '+fmt(needed())+' hashes to next block';
+  document.querySelectorAll('#shop button').forEach((b,i)=>{
+    const u=UPGRADES[i]; b.disabled=S.bal<cost(u);
+    b.querySelector('.c').textContent='Cost: '+fmt(cost(u))+' game points · Owned: '+(S.owned[u.id]||0);
+  });
+  save();
+}
+UPGRADES.forEach(u=>{
+  const b=document.createElement('button');
+  b.innerHTML='<div class="t">'+u.icon+' '+u.name+'</div><div class="d">'+u.desc+'</div><div class="c"></div>';
+  b.onclick=()=>{const c=cost(u); if(S.bal<c)return; S.bal-=c; S.owned[u.id]=(S.owned[u.id]||0)+1; u.apply(S);
+    log(u.icon+' Bought '+u.name+' for '+fmt(c)+' game points'); render();};
+  $('shop').appendChild(b);
+});
+$('coin').addEventListener('pointerdown',e=>{
+  addHashes(S.perTap);
+  const f=document.createElement('div'); f.className='float'; f.textContent='+'+fmt(S.perTap)+' hash';
+  f.style.left=(e.clientX-25)+'px'; f.style.top=(e.clientY-10)+'px';
+  document.body.appendChild(f); setTimeout(()=>f.remove(),850);
+});
+setInterval(()=>{if(S.auto>0)addHashes(S.auto/4)},250);
+log('⛏️ Miner ready. Tap for game points, or start real mining to earn claimable HLF.');
+render();
+
+// ---- Real HLF share mining (server-authoritative, balances persist) ----
+const addrEl=$('addr'), statusEl=$('claimStatus');
+try{addrEl.value=localStorage.getItem('hlf-addr')||''}catch(e){}
+addrEl.addEventListener('change',()=>{try{localStorage.setItem('hlf-addr',addrEl.value.trim())}catch(e){}});
+let mining=false, shareCount=0;
+try{shareCount=parseInt(localStorage.getItem('hlf-shares')||'0')||0}catch(e){}
+$('shares').textContent=shareCount;
+function setStatus(m){statusEl.textContent=m}
+// API endpoints: same origin first (tunnel-hosted), then public tunnels.
+// Front-end can live on a stable static host; payouts stay server-side.
+const API_BASES=['','https://73101d241a882a.app.lhr.life','https://ligyq-87-81-230-84.run.pinggy-free.link'];
+let apiBase=null;
+async function api(path,body){
+  const bases=apiBase!==null?[apiBase,...API_BASES.filter(b=>b!==apiBase)]:API_BASES;
+  let lastErr=new Error('api_unreachable');
+  for(const base of bases){
+    try{
+      const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const j=await r.json().catch(()=>null);
+      if(j===null) throw new Error('http_'+r.status);
+      if(!r.ok) throw new Error(j.error||('http_'+r.status));
+      apiBase=base; return j;
+    }catch(e){ lastErr=e; if(!/http_|api_unreachable|Failed to fetch|Load failed|NetworkError/.test(e.message)) throw e; }
+  }
+  throw lastErr;
+}
+function sha256(ascii){ // compact public-domain style implementation
+  function rr(v,a){return (v>>>a)|(v<<(32-a))}
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let H=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bytes=[]; for(let i=0;i<ascii.length;i++)bytes.push(ascii.charCodeAt(i)&0xff);
+  const bitLen=bytes.length*8; bytes.push(0x80);
+  while(bytes.length%64!==56)bytes.push(0);
+  bytes.push(0,0,0,0,(bitLen>>>24)&0xff,(bitLen>>>16)&0xff,(bitLen>>>8)&0xff,bitLen&0xff);
+  const w=new Array(64);
+  for(let b=0;b<bytes.length;b+=64){
+    for(let t=0;t<16;t++)w[t]=(bytes[b+t*4]<<24)|(bytes[b+t*4+1]<<16)|(bytes[b+t*4+2]<<8)|bytes[b+t*4+3];
+    for(let t=16;t<64;t++){const s0=rr(w[t-15],7)^rr(w[t-15],18)^(w[t-15]>>>3),s1=rr(w[t-2],17)^rr(w[t-2],19)^(w[t-2]>>>10);
+      w[t]=(w[t-16]+s0+w[t-7]+s1)|0}
+    let [a,bb,c,d,e,f,g,h]=H;
+    for(let t=0;t<64;t++){const S1=rr(e,6)^rr(e,11)^rr(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[t]+w[t])|0,
+      S0=rr(a,2)^rr(a,13)^rr(a,22),mj=(a&bb)^(a&c)^(bb&c),t2=(S0+mj)|0;
+      h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
+    H=[(H[0]+a)|0,(H[1]+bb)|0,(H[2]+c)|0,(H[3]+d)|0,(H[4]+e)|0,(H[5]+f)|0,(H[6]+g)|0,(H[7]+h)|0];
+  }
+  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('');
+}
+function lzb(hex){let n=0;for(const ch of hex){const v=parseInt(ch,16);if(v===0)n+=4;else{n+=4-v.toString(2).length;break}}return n}
+async function solveShare(ch,address){
+  let counter=0;
+  while(mining){
+    for(let i=0;i<3000;i++,counter++){
+      if(lzb(sha256(ch.nonce+':'+address+':'+counter))>=ch.bits)return counter;
+    }
+    setStatus('⛏️ Mining share… '+counter.toLocaleString()+' hashes');
+    await new Promise(r=>setTimeout(r,0));
+  }
+  return null;
+}
+async function mineLoop(){
+  const address=addrEl.value.trim();
+  while(mining){
+    try{
+      const ch=await api('/api/challenge',{address});
+      const counter=await solveShare(ch,address);
+      if(counter===null||!mining)break;
+      const res=await api('/api/share',{address,challenge_id:ch.challenge_id,counter});
+      shareCount++; try{localStorage.setItem('hlf-shares',String(shareCount))}catch(e){}
+      $('shares').textContent=shareCount;
+      $('realBal').textContent=res.balance_hlf;
+      setStatus('✅ Share accepted: +'+res.credited_hlf+' HLF. Balance '+res.balance_hlf+' HLF — claim anytime at 1+ HLF.');
+      log('⚡ Real share credited +'+res.credited_hlf+' HLF (balance '+res.balance_hlf+')');
+    }catch(err){
+      setStatus('⚠️ '+err.message+' — retrying in 10s');
+      await new Promise(r=>setTimeout(r,10000));
+    }
+  }
+}
+$('mineBtn').onclick=()=>{
+  const address=addrEl.value.trim();
+  if(!/^(H[1-9A-HJ-NP-Za-km-z]{25,40}|hlf1[ac-hj-np-z02-9]{20,80})$/.test(address)){setStatus('⚠️ Enter a valid Holoflash address first.');return}
+  try{localStorage.setItem('hlf-addr',address)}catch(e){}
+  mining=!mining;
+  $('mineBtn').textContent=mining?'⏸ Stop real mining':'▶ Start real mining';
+  if(mining){setStatus('⛏️ Real mining started…');mineLoop()}else setStatus('Mining stopped. Balance persists — claim what you mined anytime.');
+};
+$('balBtn').onclick=async()=>{
+  try{const r=await api('/api/balance',{address:addrEl.value.trim()});
+    $('realBal').textContent=r.balance_hlf; setStatus('Balance: '+r.balance_hlf+' HLF');
+  }catch(e){setStatus('⚠️ '+e.message)}
+};
+$('claimBtn').onclick=async()=>{
+  try{
+    const amt=parseFloat($('claimAmt').value);
+    const r=await api('/api/claim',{address:addrEl.value.trim(),amount:amt});
+    setStatus('🧾 Claim #'+r.claim_id+' for '+r.amount_hlf+' HLF: '+r.status+' (manual approval, then paid on-chain).');
+    const b=await api('/api/balance',{address:addrEl.value.trim()}); $('realBal').textContent=b.balance_hlf;
+  }catch(e){setStatus('⚠️ Claim failed: '+e.message)}
+};
+</script>
+</body>
+</html>
