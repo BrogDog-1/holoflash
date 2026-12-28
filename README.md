@@ -1,3 +1,5 @@
+<p align="center"><img src="logo.svg" alt="Holoflash (HLF) logo" width="560"></p>
+
 # Holoflash (HLF) — Public Launch Pack
 Prepared 2026-12-27. $0 spent. Nothing public yet — blockers at bottom.
 
