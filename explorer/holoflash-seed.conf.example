@@ -1,0 +1,17 @@
+# Holoflash seed node config — copy to <datadir>/holoflash.conf on seed host.
+# NEVER put a wallet on the seed host. RPC stays localhost-only.
+server=1
+listen=1
+port=21333
+rpcport=21332
+rpcbind=127.0.0.1
+rpcallowip=127.0.0.1
+# Explorer needs indexes:
+txindex=1
+blockfilterindex=1
+# Peer discovery until DNS seeds exist: peers use -addnode=<this host>:21333
+dnsseed=0
+fixedseeds=0
+maxconnections=64
+dbcache=256
+fallbackfee=0.0001

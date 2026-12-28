@@ -1,0 +1,15 @@
+# Optional: explorer in a container, node on host (chain survives rebuilds).
+# Adjust the cookie bind-mount path to the seed datadir. No secrets here.
+services:
+  explorer:
+    image: node:22-alpine
+    working_dir: /app
+    command: >
+      sh -c "apk add --no-cache git &&
+             git clone --depth 1 https://github.com/janoside/btc-rpc-explorer /app &&
+             npm install --omit=dev && npm start"
+    env_file: btc-rpc-explorer.env.example
+    network_mode: host
+    volumes:
+      - /var/lib/holoflash/.cookie:/var/lib/holoflash/.cookie:ro
+    restart: unless-stopped
