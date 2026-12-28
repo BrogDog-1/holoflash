@@ -43,6 +43,13 @@
   @keyframes up{to{transform:translateY(-70px);opacity:0}}
   footer{color:#818cf8;font-size:12.5px;text-align:center;margin-top:22px;line-height:1.6}
   a{color:#7dd3fc}
+  .nav{position:sticky;top:0;z-index:20;display:flex;gap:8px;padding:10px 0;background:rgba(5,8,22,.92);backdrop-filter:blur(8px)}
+  .nav button{flex:1;text-align:center;padding:12px 4px;font-weight:800}
+  .nav button.on{background:linear-gradient(180deg,#2563eb,#7c3aed);border-color:#38bdf8}
+  .page{display:none}.page.on{display:block}
+  .miner{background:linear-gradient(160deg,rgba(124,58,237,.28),rgba(37,99,235,.18));border:1px solid rgba(165,180,252,.4);border-radius:16px;padding:16px;text-align:left}
+  .miner h3{font-size:20px}.miner .spec{color:#c7d2fe;font-size:13px;line-height:1.6;margin:8px 0}
+  .miner .acts{display:flex;gap:8px;flex-wrap:wrap}.miner .acts button{flex:1;text-align:center;padding:11px 6px}
 </style>
 </head>
 <body>
@@ -55,11 +62,19 @@
 
   <div class="warn">⚡ <b>Real HLF payouts are live.</b> Enter your Holoflash address and start real mining:
   your browser solves proof-of-work shares, each share credits <b>0.1 HLF</b> to your server balance,
-  and you claim what you mine (1–10 HLF per claim, manual approval, daily caps).
+  and you claim what you mine (0.1–10 HLF per claim, manual approval, daily caps).
   Payouts come from a capped 1,000 HLF pool and are recorded <b>on the Holoflash chain</b>.
   Tap-game points below are just for fun and upgrades — real HLF is earned by share mining.
   HLF has no market price yet. Your 12-word seed wallet is generated on your device and never sent to the server — only your public address is.</div>
 
+  <nav class="nav" id="nav">
+    <button data-page="mine">⛏️ Mine</button>
+    <button data-page="miners">🖥️ Miners</button>
+    <button data-page="wallet">👛 Wallet</button>
+    <button data-page="claim">💰 Claim</button>
+  </nav>
+
+  <section class="page" id="page-mine">
   <div class="grid">
     <div class="card"><div class="v" id="bal">0</div><div class="k">Game points</div></div>
     <div class="card"><div class="v" id="height">0</div><div class="k">Game blocks</div></div>
@@ -73,6 +88,47 @@
 
   <div class="shop" id="shop"></div>
   <div id="log"></div>
+  </section>
+
+  <section class="page" id="page-miners">
+    <h2 style="margin:14px 0 4px">🖥️ My Digital Miners</h2>
+    <p style="color:#c7d2fe;font-size:13px;line-height:1.5">GoMining-style miners for Holoflash. Buy and upgrade miners with <b>game points</b> (free — no money, no paid hashpower). Active miners auto-mine game blocks and boost your mining power. Real HLF still comes from proof-of-work shares: start real mining and each accepted share credits 0.1 HLF to your wallet balance.</p>
+    <div class="grid">
+      <div class="card"><div class="v" id="mTH">0</div><div class="k">Total TH/s</div></div>
+      <div class="card"><div class="v" id="mEff">—</div><div class="k">Avg W/TH</div></div>
+      <div class="card"><div class="v" id="mPower">0 W</div><div class="k">Power use</div></div>
+      <div class="card"><div class="v" id="mOwned">0</div><div class="k">Miners owned</div></div>
+      <div class="card"><div class="v" id="mPoints">0</div><div class="k">Game points</div></div>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+      <button id="minersMineBtn" style="flex:1;text-align:center;font-weight:800">▶ Start real mining with my miners</button>
+      <button id="minersWalletBtn" style="flex:1;text-align:center">👛 Wallet &amp; balance</button>
+    </div>
+    <p id="minerStatus" style="color:#fde68a;font-size:13px;margin-bottom:12px"></p>
+    <div class="shop" id="minerShop"></div>
+    <div class="card" style="margin-top:16px;text-align:left">
+      <div class="t" style="font-weight:800">How rewards work</div>
+      <p style="color:#c7d2fe;font-size:13px;line-height:1.6;margin-top:6px">1. Miners auto-earn game points while this page is open.<br>2. Real mining solves proof-of-work shares in your browser — 0.1 HLF per accepted share, credited to your server balance.<br>3. Claim from 0.1 HLF on the Claim page. Manual approval, then paid on-chain from the capped 1,000 HLF pool. Daily caps apply. No guaranteed returns; HLF has no market price yet.</p>
+    </div>
+  </section>
+
+  <section class="page" id="page-wallet">
+    <h2 style="margin:14px 0 4px">👛 Wallet</h2>
+    <div class="grid">
+      <div class="card"><div class="v" id="wMined">—</div><div class="k">HLF mined (total)</div></div>
+      <div class="card"><div class="v" id="wBal">—</div><div class="k">Balance to claim</div></div>
+      <div class="card"><div class="v" id="wClaimed">—</div><div class="k">HLF claimed</div></div>
+      <div class="card"><div class="v" id="wShares">—</div><div class="k">Shares mined</div></div>
+    </div>
+    <div class="card" style="text-align:left">
+      <div class="t" style="font-weight:800">Claims</div>
+      <div id="wClaims" style="color:#c7d2fe;font-size:13px;line-height:1.7;margin-top:8px">Create or restore your wallet below, then refresh.</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+        <button id="wRefreshBtn" style="flex:1;text-align:center">🔄 Refresh balance &amp; claims</button>
+        <button id="wClaimBtn" style="flex:1;text-align:center">💰 Go to Claim</button>
+      </div>
+      <p id="wStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
+    </div>
 
   <div class="card" style="margin-top:16px;text-align:left">
     <div class="t" style="font-weight:800">🌱 Holoflash wallet</div>
@@ -141,6 +197,10 @@
     </div>
     <p id="wifOut" style="color:#fca5a5;font-size:13px;margin-top:8px;word-break:break-all"></p>
   </div>
+  </section>
+
+  <section class="page" id="page-claim">
+    <h2 style="margin:14px 0 4px">💰 Claim HLF</h2>
   <div class="card" style="margin-top:16px;text-align:left">
     <div class="t" style="font-weight:800">Mine &amp; claim real HLF</div>
     <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Your Holoflash address (starts with H or hlf1). Balances persist on the server — claim what you mine, anytime. Address only, never a private key.</p>
@@ -151,11 +211,13 @@
     </div>
     <p style="color:#eef2ff;font-size:15px;margin:10px 0 0">Real balance: <b id="realBal">—</b> HLF · Shares mined: <b id="shares">0</b></p>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <input id="claimAmt" type="number" min="1" max="10" step="0.1" value="1" style="width:110px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
+      <input id="claimAmt" type="number" min="0.1" max="10" step="0.1" value="0.1" style="width:110px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
       <button id="claimBtn" style="flex:1;text-align:center">Claim HLF</button>
     </div>
     <p id="claimStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
   </div>
+
+  </section>
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
@@ -552,8 +614,8 @@ const UPGRADES=[
  {id:'asic', icon:'🏭', name:'ASIC Miner',  desc:'+120 auto hash/sec', base:2500, mult:1.9, apply:s=>s.auto+=120},
  {id:'farm', icon:'⚡', name:'Mining Farm', desc:'+1,000 auto hash/sec', base:18000, mult:2.0, apply:s=>s.auto+=1000},
 ];
-let S=load();
-function fresh(){return{bal:0,height:0,perTap:1,auto:0,hashes:0,owned:{}}}
+let S=load(); if(!S.miners)S.miners={};
+function fresh(){return{bal:0,height:0,perTap:1,auto:0,hashes:0,owned:{},miners:{}}}
 function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem('hlf-game')||'{}'))}catch(e){return fresh()}}
 function save(){try{localStorage.setItem('hlf-game',JSON.stringify(S))}catch(e){}}
 const $=id=>document.getElementById(id);
@@ -580,7 +642,7 @@ function render(){
     const u=UPGRADES[i]; b.disabled=S.bal<cost(u);
     b.querySelector('.c').textContent='Cost: '+fmt(cost(u))+' game points · Owned: '+(S.owned[u.id]||0);
   });
-  save();
+  save(); if(window.renderMiners)renderMiners();
 }
 UPGRADES.forEach(u=>{
   const b=document.createElement('button');
@@ -595,9 +657,70 @@ $('coin').addEventListener('pointerdown',e=>{
   f.style.left=(e.clientX-25)+'px'; f.style.top=(e.clientY-10)+'px';
   document.body.appendChild(f); setTimeout(()=>f.remove(),850);
 });
-setInterval(()=>{if(S.auto>0)addHashes(S.auto/4)},250);
+setInterval(()=>{const a=S.auto+minerTH();if(a>0)addHashes(a/4)},250);
 log('⛏️ Miner ready. Tap for game points, or start real mining to earn claimable HLF.');
 render();
+
+// ---- Pages (Mine / Miners / Wallet / Claim) ----
+function showPage(name){
+  if(!['mine','miners','wallet','claim'].includes(name))name='mine';
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+name));
+  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));
+  if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+  if(name==='wallet'&&window.refreshWallet)refreshWallet(false);
+  window.scrollTo({top:0});
+}
+document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+window.addEventListener('hashchange',()=>showPage(location.hash.slice(1)));
+
+// ---- Digital miners (GoMining-style, free game points) ----
+const MINERS=[
+ {id:'hlf1',icon:'🖥️',name:'HLF-1 Starter',th:1,wth:35,cost:50},
+ {id:'hlf10',icon:'⚙️',name:'HLF-10 Pro',th:10,wth:28,cost:450},
+ {id:'hlf50',icon:'🏭',name:'HLF-50 ASIC',th:50,wth:20,cost:2000},
+ {id:'hlf250',icon:'⚡',name:'HLF-250 Farm',th:250,wth:15,cost:9000},
+];
+function minerState(id){if(!S.miners[id])S.miners[id]={count:0,level:0,active:true};return S.miners[id]}
+function minerTH(){return MINERS.reduce((t,m)=>{const st=S.miners[m.id];return t+(st&&st.active?st.count*m.th:0)},0)}
+function minerCost(m){const st=minerState(m.id);return Math.floor(m.cost*Math.pow(1.6,st.count))}
+function upgradeCost(m){const st=minerState(m.id);return Math.floor(m.cost*0.6*Math.pow(1.8,st.level))}
+function minerWth(m){return Math.max(12,m.wth-minerState(m.id).level*2)}
+window.renderMiners=function(){
+  let owned=0,power=0,th=minerTH();
+  MINERS.forEach(m=>{const st=minerState(m.id);owned+=st.count;if(st.active)power+=st.count*m.th*minerWth(m)});
+  $('mTH').textContent=fmt(th); $('mOwned').textContent=fmt(owned);
+  $('mPower').textContent=fmt(power)+' W';
+  $('mEff').textContent=th?Math.round(power/th):'—';
+  $('mPoints').textContent=fmt(S.bal);
+  document.querySelectorAll('#minerShop .miner').forEach((el,i)=>{
+    const m=MINERS[i],st=minerState(m.id);
+    el.querySelector('.spec').innerHTML=
+      m.th+' TH/s · '+minerWth(m)+' W/TH · Level '+st.level+'<br>Owned: <b>'+st.count+'</b> · '+(st.active?'🟢 Active':'⏸ Paused')+
+      '<br>Auto-mines '+(st.active?fmt(st.count*m.th):0)+' game hashes/sec';
+    const buy=el.querySelector('.buy'),up=el.querySelector('.up'),tg=el.querySelector('.tg');
+    buy.textContent='Buy · '+fmt(minerCost(m))+' pts'; buy.disabled=S.bal<minerCost(m);
+    up.textContent='Upgrade efficiency · '+fmt(upgradeCost(m))+' pts';
+    up.disabled=st.count===0||S.bal<upgradeCost(m)||minerWth(m)<=12;
+    tg.textContent=st.active?'⏸ Pause':'▶ Activate'; tg.disabled=st.count===0;
+  });
+};
+MINERS.forEach(m=>{
+  const d=document.createElement('div');d.className='miner';
+  d.innerHTML='<h3>'+m.icon+' '+m.name+'</h3><div class="spec"></div><div class="acts">'+
+    '<button class="buy"></button><button class="up"></button><button class="tg"></button></div>';
+  d.querySelector('.buy').onclick=()=>{const c=minerCost(m);if(S.bal<c)return;S.bal-=c;minerState(m.id).count++;
+    $('minerStatus').textContent='✅ Bought '+m.name+'. Total '+fmt(minerTH())+' TH/s — miners are auto-mining game points.';
+    log(m.icon+' Bought digital miner '+m.name);render();};
+  d.querySelector('.up').onclick=()=>{const c=upgradeCost(m),st=minerState(m.id);
+    if(st.count===0||S.bal<c||minerWth(m)<=12)return;S.bal-=c;st.level++;
+    $('minerStatus').textContent='✅ '+m.name+' upgraded to '+minerWth(m)+' W/TH (level '+st.level+').';render();};
+  d.querySelector('.tg').onclick=()=>{const st=minerState(m.id);st.active=!st.active;
+    $('minerStatus').textContent=(st.active?'▶ ':'⏸ ')+m.name+(st.active?' active.':' paused.');render();};
+  $('minerShop').appendChild(d);
+});
+$('minersWalletBtn').onclick=()=>showPage('wallet');
+$('wClaimBtn').onclick=()=>showPage('claim');
+showPage(location.hash.slice(1)||'mine');
 
 // ---- Real HLF share mining (server-authoritative, balances persist) ----
 const addrEl=$('addr'), statusEl=$('claimStatus');
@@ -674,8 +797,8 @@ async function mineLoop(){
       const res=await api('/api/share',{address,challenge_id:ch.challenge_id,counter});
       shareCount++; try{localStorage.setItem('hlf-shares',String(shareCount))}catch(e){}
       $('shares').textContent=shareCount;
-      $('realBal').textContent=res.balance_hlf;
-      setStatus('✅ Share accepted: +'+res.credited_hlf+' HLF. Balance '+res.balance_hlf+' HLF — claim anytime at 1+ HLF.');
+      $('realBal').textContent=res.balance_hlf; if(res.balance_hlf>=0.1)$('claimAmt').value=Math.min(10,Math.floor(res.balance_hlf*10)/10);
+      setStatus('✅ Share accepted: +'+res.credited_hlf+' HLF. Balance '+res.balance_hlf+' HLF — claim anytime from 0.1 HLF.');
       log('⚡ Real share credited +'+res.credited_hlf+' HLF (balance '+res.balance_hlf+')');
     }catch(err){
       setStatus('⚠️ '+err.message+' — retrying in 10s');
@@ -696,13 +819,43 @@ $('balBtn').onclick=async()=>{
     $('realBal').textContent=r.balance_hlf; setStatus('Balance: '+r.balance_hlf+' HLF');
   }catch(e){setStatus('⚠️ '+e.message)}
 };
+$('minersMineBtn').onclick=()=>{showPage('claim');if(!mining)$('mineBtn').click();};
+const ERRORS={insufficient_balance:'Not enough balance yet — mine more shares (0.1 HLF each), then claim.',
+ claim_out_of_range:'Claim must be 0.1–10 HLF.',invalid_hlf_address:'Enter a valid Holoflash address first (create a wallet on the Wallet page).',
+ duplicate_claim:'That claim was just submitted — check the Wallet page.',claim_rate_limited:'Too many claims today — try again tomorrow.',
+ Load_failed:'Connection failed — check your internet and tap Claim again.',api_unreachable:'Server unreachable — try again in a minute.'};
+function friendly(e){const m=(e.message||'').replace(/ /g,'_');return ERRORS[m]||e.message}
+window.refreshWallet=async function(manual=true){
+  const address=addrEl.value.trim();
+  if(!address){if(manual)$('wStatus').textContent='Create or restore your wallet below first.';return}
+  try{
+    const r=await api('/api/wallet',{address});
+    $('wMined').textContent=r.earned_hlf;$('wBal').textContent=r.balance_hlf;
+    $('wClaimed').textContent=r.claimed_hlf;$('wShares').textContent=r.shares;
+    $('realBal').textContent=r.balance_hlf;
+    if(r.balance_hlf>=0.1)$('claimAmt').value=Math.min(10,Math.floor(r.balance_hlf*10)/10);
+    $('wClaims').innerHTML=r.claims.length?r.claims.map(c=>
+      '🧾 Claim #'+c.id+' — <b>'+c.amount_hlf+' HLF</b> · '+c.status+(c.txid?' · tx '+c.txid.slice(0,12)+'…':'')
+    ).join('<br>'):'No claims yet. Mine shares, then claim from 0.1 HLF.';
+    $('wStatus').textContent='Updated just now.';
+  }catch(e){$('wStatus').textContent='⚠️ '+friendly(e)}
+};
+$('wRefreshBtn').onclick=()=>refreshWallet(true);
 $('claimBtn').onclick=async()=>{
   try{
-    const amt=parseFloat($('claimAmt').value);
-    const r=await api('/api/claim',{address:addrEl.value.trim(),amount:amt});
+    const address=addrEl.value.trim();
+    if(!address){showPage('wallet');setStatus('⚠️ Create your wallet first, then claim.');return}
+    const w=await api('/api/wallet',{address});
+    $('realBal').textContent=w.balance_hlf;
+    if(w.balance_hlf<0.1){setStatus('⚠️ Balance is '+w.balance_hlf+' HLF — mine 1 share (0.1 HLF) first, then claim.');return}
+    let amt=parseFloat($('claimAmt').value);
+    if(!(amt>=0.1))amt=Math.min(10,Math.floor(w.balance_hlf*10)/10);
+    if(amt>w.balance_hlf)amt=Math.min(10,Math.floor(w.balance_hlf*10)/10);
+    $('claimAmt').value=amt;
+    const r=await api('/api/claim',{address,amount:amt});
     setStatus('🧾 Claim #'+r.claim_id+' for '+r.amount_hlf+' HLF: '+r.status+' (manual approval, then paid on-chain).');
     const b=await api('/api/balance',{address:addrEl.value.trim()}); $('realBal').textContent=b.balance_hlf;
-  }catch(e){setStatus('⚠️ Claim failed: '+e.message)}
+  }catch(e){setStatus('⚠️ Claim failed: '+friendly(e))}
 };
 
 // ---- Client-side wallet (keys never leave this device) ----
