@@ -75,7 +75,7 @@
   <div id="log"></div>
 
   <div class="card" style="margin-top:16px;text-align:left">
-    <div class="t" style="font-weight:800">🌱 Create your Holoflash wallet — 12-word seed phrase</div>
+    <div class="t" style="font-weight:800">🌱 Holoflash wallet</div>
     <p style="color:#c7d2fe;font-size:13px;margin:6px 0">
       Your wallet is a <b>12-word seed phrase</b> generated <b>on your device only</b>.
       <b>No password needed.</b> The seed and private key are <b>never sent to the server</b> — the server
@@ -84,20 +84,32 @@
       them into any other site. Lose the words and the coins are gone forever — no reset,
       no password recovery. The 12 words are your only backup.</p>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <button id="genWalletBtn" style="flex:1;text-align:center">🎲 Generate random 12-word seed wallet</button>
+      <button id="genWalletBtn" style="flex:1;text-align:center">➕ Create new wallet</button>
     </div>
     <div id="seedBox" style="display:none;margin-top:12px;background:rgba(0,0,0,.45);border:1px solid rgba(245,158,11,.6);border-radius:12px;padding:12px">
-      <div style="font-weight:800;color:#fde68a">⚠️ Write these 12 words down now, in order. This is your wallet.</div>
-      <div id="seedWords" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:15px"></div>
-      <label style="display:flex;gap:8px;align-items:center;color:#eef2ff;font-size:13px">
-        <input id="seedSaved" type="checkbox"> I wrote my 12 words down offline and understand anyone with them can spend my HLF.
-      </label>
-      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-        <button id="copySeedBtn" style="flex:1;text-align:center">📋 Copy 12 words</button>
-        <button id="copyAddrBtn" style="flex:1;text-align:center">📋 Copy address</button>
+      <div id="seedStepShow">
+        <div style="font-weight:800;color:#fde68a">Step 1 of 2 — Save your secret recovery phrase</div>
+        <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Write these 12 words down in order and keep them offline. Anyone with them can spend your HLF. We cannot recover them for you.</p>
+        <div id="seedWords" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:15px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="copySeedBtn" style="flex:1;text-align:center">📋 Copy</button>
+          <button id="copyAddrBtn" style="flex:1;text-align:center">📋 Copy address</button>
+        </div>
+        <p style="color:#fca5a5;font-size:12px;margin-top:6px">Clipboard warning: paste only into your own offline notes, never send it to anyone or any site, and clear your clipboard after.</p>
+        <label style="display:flex;gap:8px;align-items:center;color:#eef2ff;font-size:13px;margin-top:10px">
+          <input id="seedSaved" type="checkbox"> I saved my recovery phrase offline.
+        </label>
+        <button id="toConfirmBtn" style="margin-top:10px;width:100%;text-align:center" disabled>Continue → confirm phrase</button>
       </div>
-      <p style="color:#fca5a5;font-size:12px;margin-top:6px">Clipboard warning: paste the seed only into your own offline notes, never send it to anyone or any site, and clear your clipboard after.</p>
-      <button id="hideSeedBtn" style="margin-top:10px;width:100%;text-align:center" disabled>✅ Saved — hide seed phrase</button>
+      <div id="seedStepConfirm" style="display:none">
+        <div style="font-weight:800;color:#fde68a">Step 2 of 2 — Confirm your recovery phrase</div>
+        <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Enter the requested words from your saved phrase.</p>
+        <div id="confirmFields" style="display:grid;gap:10px;margin:10px 0"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="backToSeedBtn" style="flex:1;text-align:center">← Show phrase again</button>
+          <button id="confirmSeedBtn" style="flex:1;text-align:center">✅ Confirm &amp; finish</button>
+        </div>
+      </div>
     </div>
     <p id="walletAddr" style="color:#eef2ff;font-size:14px;margin:10px 0 0;word-break:break-all"></p>
     <p id="walletStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
@@ -110,7 +122,8 @@
       placeholder="word1 word2 word3 … word12"
       style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff;font-family:ui-monospace,Menlo,monospace"></textarea>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <button id="seedRestoreBtn" style="flex:1;text-align:center">🌱 Restore from seed phrase</button>
+      <button id="pasteSeedBtn" style="flex:1;text-align:center">📋 Paste seed</button>
+      <button id="seedRestoreBtn" style="flex:1;text-align:center">🌱 Restore wallet</button>
     </div>
     <div class="t" style="font-weight:800;font-size:14px;margin-top:14px">Optional: restore an old encrypted backup file</div>
     <p style="color:#c7d2fe;font-size:13px;margin:6px 0">
@@ -713,24 +726,50 @@ function adoptWallet(wallet,backup){
   $('showWifBtn').disabled=false;
   $('wifOut').textContent='';
 }
+let confirmIdx=[];
+function showSeedStep(step){
+  $('seedStepShow').style.display=step===1?'block':'none';
+  $('seedStepConfirm').style.display=step===2?'block':'none';
+  $('seedBox').style.display='block';
+}
 $('genWalletBtn').onclick=async()=>{
   try{
-    walletStatus('🌱 Generating 12-word seed wallet on your device — no password needed…');
+    walletStatus('🌱 Creating wallet on your device — no password needed…');
     const wallet=await HLFWallet.generateSeedWallet();
     adoptWallet(wallet,null);
     $('seedWords').innerHTML=wallet.mnemonic.split(' ').map((w,i)=>
       '<div style="background:rgba(255,255,255,.07);border-radius:8px;padding:8px"><span style="color:#a5b4fc">'+(i+1)+'.</span> '+w+'</div>').join('');
-    $('seedSaved').checked=false; $('hideSeedBtn').disabled=true;
-    $('seedBox').style.display='block';
-    walletStatus('✅ Seed wallet created — no password. Write the 12 words down offline NOW, then confirm below. They are your only backup. Your address is filled in below: start mining, then claim to it.');
-    log('🌱 Seed wallet created locally: '+wallet.address);
+    $('seedSaved').checked=false; $('toConfirmBtn').disabled=true;
+    showSeedStep(1);
+    $('seedBox').scrollIntoView({behavior:'smooth',block:'center'});
+    walletStatus('✅ Wallet created. Save your 12 words, then confirm them.');
+    log('🌱 Wallet created locally: '+wallet.address);
   }catch(e){walletStatus('⚠️ '+e.message)}
 };
-$('seedSaved').onchange=()=>{$('hideSeedBtn').disabled=!$('seedSaved').checked};
-$('hideSeedBtn').onclick=()=>{
-  $('seedWords').innerHTML=''; $('seedBox').style.display='none';
-  if(currentWallet)currentWallet.mnemonic=null;
-  walletStatus('✅ Seed hidden. Restore anytime with your 12 words.');
+$('seedSaved').onchange=()=>{$('toConfirmBtn').disabled=!$('seedSaved').checked};
+$('toConfirmBtn').onclick=()=>{
+  if(!currentWallet||!currentWallet.mnemonic)return;
+  const pool=[0,1,2,3,4,5,6,7,8,9,10,11];
+  confirmIdx=[];
+  while(confirmIdx.length<3){const i=pool.splice(Math.floor(Math.random()*pool.length),1)[0];confirmIdx.push(i)}
+  confirmIdx.sort((a,b)=>a-b);
+  $('confirmFields').innerHTML=confirmIdx.map(i=>
+    '<label style="color:#c7d2fe;font-size:13px">Word #'+(i+1)+
+    '<input class="confirmWord" data-idx="'+i+'" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter word #'+(i+1)+'" '+
+    'style="width:100%;margin-top:4px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff;font-family:ui-monospace,Menlo,monospace"></label>').join('');
+  showSeedStep(2);
+};
+$('backToSeedBtn').onclick=()=>showSeedStep(1);
+$('confirmSeedBtn').onclick=()=>{
+  if(!currentWallet||!currentWallet.mnemonic)return;
+  const words=currentWallet.mnemonic.split(' ');
+  const ok=[...document.querySelectorAll('.confirmWord')].every(el=>el.value.trim().toLowerCase()===words[+el.dataset.idx]);
+  if(!ok){walletStatus('⚠️ Words do not match. Check your saved phrase and try again, or show it again.');return}
+  $('seedWords').innerHTML=''; $('confirmFields').innerHTML='';
+  $('seedBox').style.display='none';
+  currentWallet.mnemonic=null;
+  walletStatus('✅ Wallet ready: '+currentWallet.address+' — address filled in below. Restore anytime with your 12 words.');
+  log('✅ Recovery phrase confirmed: '+currentWallet.address);
 };
 async function copyText(text,label){
   try{ await navigator.clipboard.writeText(text); }
@@ -754,13 +793,17 @@ $('copyAddrBtn').onclick=async()=>{
     await copyText(currentWallet.address,'Address');
   }catch(e){walletStatus('⚠️ Copy failed: '+e.message)}
 };
+$('pasteSeedBtn').onclick=async()=>{
+  try{ $('seedRestore').value=(await navigator.clipboard.readText()).trim(); walletStatus('📋 Seed pasted. Check it, then tap Restore wallet.'); }
+  catch(e){ walletStatus('⚠️ Paste blocked by browser — long-press the box and paste manually.'); $('seedRestore').focus(); }
+};
 $('seedRestoreBtn').onclick=async()=>{
   try{
     walletStatus('🌱 Restoring from seed phrase on your device…');
     const wallet=await HLFWallet.walletFromMnemonic($('seedRestore').value);
     adoptWallet(wallet,null);
     $('seedRestore').value='';
-    walletStatus('✅ Wallet restored from seed: '+wallet.address+' — filled in below for mining/claims.');
+    walletStatus('✅ Wallet restored: '+wallet.address+' — filled in below for mining/claims.');
     log('🌱 Wallet restored from seed: '+wallet.address);
   }catch(e){walletStatus('⚠️ Restore failed: '+e.message)}
 };
