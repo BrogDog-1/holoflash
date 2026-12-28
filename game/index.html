@@ -84,7 +84,7 @@
       them into any other site. Lose the words and the coins are gone forever — no reset,
       no password recovery. The 12 words are your only backup.</p>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <button id="genWalletBtn" style="flex:1;text-align:center">🌱 Generate 12-word seed wallet</button>
+      <button id="genWalletBtn" style="flex:1;text-align:center">🎲 Generate random 12-word seed wallet</button>
     </div>
     <div id="seedBox" style="display:none;margin-top:12px;background:rgba(0,0,0,.45);border:1px solid rgba(245,158,11,.6);border-radius:12px;padding:12px">
       <div style="font-weight:800;color:#fde68a">⚠️ Write these 12 words down now, in order. This is your wallet.</div>
@@ -92,6 +92,11 @@
       <label style="display:flex;gap:8px;align-items:center;color:#eef2ff;font-size:13px">
         <input id="seedSaved" type="checkbox"> I wrote my 12 words down offline and understand anyone with them can spend my HLF.
       </label>
+      <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+        <button id="copySeedBtn" style="flex:1;text-align:center">📋 Copy 12 words</button>
+        <button id="copyAddrBtn" style="flex:1;text-align:center">📋 Copy address</button>
+      </div>
+      <p style="color:#fca5a5;font-size:12px;margin-top:6px">Clipboard warning: paste the seed only into your own offline notes, never send it to anyone or any site, and clear your clipboard after.</p>
       <button id="hideSeedBtn" style="margin-top:10px;width:100%;text-align:center" disabled>✅ Saved — hide seed phrase</button>
     </div>
     <p id="walletAddr" style="color:#eef2ff;font-size:14px;margin:10px 0 0;word-break:break-all"></p>
@@ -726,6 +731,28 @@ $('hideSeedBtn').onclick=()=>{
   $('seedWords').innerHTML=''; $('seedBox').style.display='none';
   if(currentWallet)currentWallet.mnemonic=null;
   walletStatus('✅ Seed hidden. Restore anytime with your 12 words.');
+};
+async function copyText(text,label){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand&&document.execCommand('copy'); ta.remove();
+    if(!ok) throw new Error('copy_failed_write_words_down');
+  }
+  walletStatus('📋 '+label+' copied. '+(label==='Seed phrase'?'Paste only into your own offline notes, then clear your clipboard.':''));
+}
+$('copySeedBtn').onclick=async()=>{
+  try{
+    if(!currentWallet||!currentWallet.mnemonic)throw new Error('no_seed_shown_generate_first');
+    await copyText(currentWallet.mnemonic,'Seed phrase');
+  }catch(e){walletStatus('⚠️ Copy failed: '+e.message)}
+};
+$('copyAddrBtn').onclick=async()=>{
+  try{
+    if(!currentWallet)throw new Error('no_wallet_yet');
+    await copyText(currentWallet.address,'Address');
+  }catch(e){walletStatus('⚠️ Copy failed: '+e.message)}
 };
 $('seedRestoreBtn').onclick=async()=>{
   try{
