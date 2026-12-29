@@ -170,6 +170,17 @@
         <button id="wHistoryBtn" style="flex:1;text-align:center">🧾 History</button>
       </div>
     </div>
+
+    <div class="card" style="text-align:left">
+      <div class="t" style="font-weight:800">🔎 Check balance by address</div>
+      <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Paste any Holoflash address (starts with H or hlf1) to see how much HLF it holds. No seed needed — address only, never a private key.</p>
+      <input id="lookupAddr" placeholder="H... or hlf1..." autocomplete="off" autocapitalize="none" spellcheck="false"
+        style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff;box-sizing:border-box">
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+        <button id="lookupBtn" style="flex:1;text-align:center">Check balance</button>
+      </div>
+      <p id="lookupResult" style="color:#eef2ff;font-size:15px;margin:10px 0 0;word-break:break-all"></p>
+    </div>
     <div class="grid">
       <div class="card"><div class="v" id="wMined">—</div><div class="k">HLF mined (total)</div></div>
       <div class="card"><div class="v" id="wBal">—</div><div class="k">Balance to claim</div></div>
@@ -1160,16 +1171,20 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['https://cdb8ae3f8c4e4c.app.lhr.life','https://eb17a925e9f9fa.app.lhr.life','https://rldhy-87-81-235-4.run.pinggy-free.link'];
+const API_BASES=['https://2aa11cc5f6ef52.app.lhr.life','https://ca85e1c5989d90.app.lhr.life','https://1ee7b7630bc6b1.app.lhr.life','https://7eb742f74c0d47.app.lhr.life','https://rldhy-87-81-235-4.run.pinggy-free.link'];
 let apiBase=null;
-let apiBasesReady=(async()=>{try{
+async function refreshEndpoints(){
   // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
   // tunnel rotation can be fixed by updating that one small file.
-  if(!/lhr\.life$|pinggy-free\.link$/.test(location.hostname)){
-    const r=await fetch('endpoints.json',{cache:'no-store'});
+  // Cache-bust query so a phone never serves a stale endpoints.json.
+  if(/lhr\.life$|pinggy-free\.link$/.test(location.hostname))return;
+  try{
+    const r=await fetch('endpoints.json?t='+Date.now(),{cache:'no-store'});
     if(r.ok){const j=await r.json();const fresh=(j.api_bases||[]).filter(b=>b&&!API_BASES.includes(b));
       API_BASES.unshift(...fresh);}
-  }}catch(e){}})();
+  }catch(e){}
+}
+let apiBasesReady=refreshEndpoints();
 async function api(path,body){
   await apiBasesReady;
   const sameOrigin=/lhr\.life$|pinggy-free\.link$|^localhost$|^127\./.test(location.hostname)?['']:[];
@@ -1187,6 +1202,8 @@ async function api(path,body){
     }catch(e){ lastErr=e; if(apiBase===base)apiBase=null;
       if(!/http_|api_unreachable|Failed to fetch|Load failed|NetworkError|AbortError|aborted/.test(e.name+' '+e.message)) throw e; }
   }
+  if(!api._retried){api._retried=true;
+    try{await refreshEndpoints();return await api(path,body)}finally{api._retried=false}}
   throw lastErr;
 }
 function sha256(ascii){ // compact public-domain style implementation
@@ -1281,6 +1298,23 @@ window.refreshWallet=async function(manual=true){
   }catch(e){$('wStatus').textContent='⚠️ '+friendly(e)}
 };
 $('wRefreshBtn').onclick=()=>refreshWallet(true);
+try{$('lookupAddr').value=localStorage.getItem('hlf-addr')||''}catch(e){}
+$('lookupBtn').onclick=async()=>{
+  const address=$('lookupAddr').value.trim();
+  const out=$('lookupResult');
+  if(!/^(H[1-9A-HJ-NP-Za-km-z]{25,40}|hlf1[ac-hj-np-z02-9]{20,80})$/.test(address)){
+    out.textContent='⚠️ Paste a valid Holoflash address first (starts with H or hlf1).';return}
+  out.textContent='Checking…';
+  addrEl.value=address;
+  try{localStorage.setItem('hlf-addr',address)}catch(e){}
+  try{
+    const r=await api('/api/wallet',{address});
+    const oc=(r.onchain_balance_hlf===null||r.onchain_balance_hlf===undefined)?null:Number(r.onchain_balance_hlf);
+    out.innerHTML='✅ <b>'+(oc===null?'—':oc.toLocaleString('en-US',{maximumFractionDigits:8}))+' HLF</b> on-chain for '+address+
+      '<br><span style="color:#a5b4fc;font-size:13px">Balance to claim: '+r.balance_hlf+' HLF · Mined: '+r.earned_hlf+' HLF · Claimed: '+r.claimed_hlf+' HLF</span>';
+    refreshWallet(false);
+  }catch(e){out.textContent='⚠️ Balance check failed: '+friendly(e)+' Tap Check balance again.'}
+};
 $('claimBtn').onclick=async()=>{
   if($('claimBtn').disabled)return; $('claimBtn').disabled=true;
   try{
