@@ -163,8 +163,10 @@
     <div class="card" style="text-align:center">
       <div class="k">Wallet balance (on-chain)</div>
       <div class="v" id="wBigBal" style="font-size:34px">— HLF</div>
-      <p id="wBigAddr" style="color:#a5b4fc;font-size:12px;margin:4px 0;word-break:break-all">Create or restore your wallet below.</p>
+      <div class="k" style="margin-top:6px">Your address</div>
+      <p id="wBigAddr" style="color:#eef2ff;font-size:13px;font-weight:700;margin:4px 0;word-break:break-all">No wallet connected yet — create/restore below, or paste an address in Check balance.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
+        <button id="wCopyAddrBtn" style="flex:1;text-align:center">📋 Copy address</button>
         <button id="wSendBtn" style="flex:1;text-align:center">📤 Send</button>
         <button id="wReceiveBtn" style="flex:1;text-align:center">📥 Receive</button>
         <button id="wHistoryBtn" style="flex:1;text-align:center">🧾 History</button>
@@ -1171,7 +1173,7 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['https://2aa11cc5f6ef52.app.lhr.life','https://ca85e1c5989d90.app.lhr.life','https://494a04ca85baf3.app.lhr.life','https://7eb742f74c0d47.app.lhr.life','https://rldhy-87-81-235-4.run.pinggy-free.link'];
+const API_BASES=['https://c341dc958d28c3.app.lhr.life','https://44e08aa90ae91d.app.lhr.life','https://7bc1c1c29e4696.app.lhr.life','https://f8bf0b69026afd.app.lhr.life','https://mwuzx-2606-54c1-1-6f--292-119.run.pinggy-free.link'];
 let apiBase=null;
 async function refreshEndpoints(){
   // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
@@ -1279,6 +1281,7 @@ const ERRORS={insufficient_balance:'Not enough balance yet — mine more shares 
 function friendly(e){const m=(e.message||'').replace(/ /g,'_');return ERRORS[m]||e.message}
 window.refreshWallet=async function(manual=true){
   const address=addrEl.value.trim();
+  if(address)$('wBigAddr').textContent=address;
   if(!address){if(manual)$('wStatus').textContent='Create or restore your wallet below first.';return}
   try{
     const r=await api('/api/wallet',{address});
@@ -1298,6 +1301,18 @@ window.refreshWallet=async function(manual=true){
   }catch(e){$('wStatus').textContent='⚠️ '+friendly(e)}
 };
 $('wRefreshBtn').onclick=()=>refreshWallet(true);
+window.showConnectedAddress=function(){
+  const a=addrEl.value.trim();
+  if(a){$('wBigAddr').textContent=a; if(!$('lookupAddr').value)$('lookupAddr').value=a;}
+  return a;
+};
+$('wCopyAddrBtn').onclick=async()=>{
+  const a=showConnectedAddress();
+  if(!a){$('wStatus').textContent='No address yet — create/restore a wallet or paste one below.';return}
+  try{await navigator.clipboard.writeText(a);$('wStatus').textContent='✅ Address copied.'}
+  catch(e){$('wStatus').textContent='Copy failed — long-press the address to copy it.'}
+};
+showConnectedAddress();
 try{$('lookupAddr').value=localStorage.getItem('hlf-addr')||''}catch(e){}
 $('lookupBtn').onclick=async()=>{
   const address=$('lookupAddr').value.trim();
@@ -1350,6 +1365,7 @@ function adoptWallet(wallet,backup){
   try{localStorage.setItem('hlf-addr',wallet.address)}catch(e){}
   if(backup){try{localStorage.setItem('hlf-encrypted-backup',JSON.stringify(backup))}catch(e){}}
   $('walletAddr').innerHTML='Your address: <b>'+wallet.address+'</b><br>SegWit: '+wallet.bech32Address;
+  $('wBigAddr').textContent=wallet.address; $('lookupAddr').value=wallet.address;
   const dl=$('dlBackupBtn'); if(dl)dl.disabled=!backup;
   $('showWifBtn').disabled=false;
   $('wifOut').textContent='';
