@@ -272,7 +272,7 @@
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a><br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a><br>
   </footer>
 </div>
 
@@ -1117,25 +1117,32 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['','https://1ed5280a109725.app.lhr.life','https://icnsv-87-81-231-87.run.pinggy-free.link'];
+const API_BASES=['https://229d7274b96691.app.lhr.life','https://f4f9f03f949fa5.app.lhr.life','https://icnsv-87-81-231-87.run.pinggy-free.link'];
 let apiBase=null;
 let apiBasesReady=(async()=>{try{
-  if(location.hostname.endsWith('github.io')){
+  // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
+  // tunnel rotation can be fixed by updating that one small file.
+  if(!/lhr\.life$|pinggy-free\.link$/.test(location.hostname)){
     const r=await fetch('endpoints.json',{cache:'no-store'});
-    if(r.ok){const j=await r.json();(j.api_bases||[]).slice().reverse().forEach(b=>{if(b&&!API_BASES.includes(b))API_BASES.splice(1,0,b)});}
+    if(r.ok){const j=await r.json();const fresh=(j.api_bases||[]).filter(b=>b&&!API_BASES.includes(b));
+      API_BASES.unshift(...fresh);}
   }}catch(e){}})();
 async function api(path,body){
   await apiBasesReady;
-  const bases=apiBase!==null?[apiBase,...API_BASES.filter(b=>b!==apiBase)]:API_BASES;
+  const sameOrigin=/lhr\.life$|pinggy-free\.link$|^localhost$|^127\./.test(location.hostname)?['']:[];
+  const bases=apiBase!==null?[apiBase,...API_BASES.filter(b=>b!==apiBase)]:[...sameOrigin,...API_BASES];
   let lastErr=new Error('api_unreachable');
   for(const base of bases){
     try{
-      const r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),15000);
+      let r; try{ r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}); }
+      finally{ clearTimeout(timer); }
       const j=await r.json().catch(()=>null);
       if(j===null) throw new Error('http_'+r.status);
       if(!r.ok) throw new Error(j.error||('http_'+r.status));
       apiBase=base; return j;
-    }catch(e){ lastErr=e; if(!/http_|api_unreachable|Failed to fetch|Load failed|NetworkError/.test(e.message)) throw e; }
+    }catch(e){ lastErr=e; if(apiBase===base)apiBase=null;
+      if(!/http_|api_unreachable|Failed to fetch|Load failed|NetworkError|AbortError|aborted/.test(e.name+' '+e.message)) throw e; }
   }
   throw lastErr;
 }
@@ -1208,7 +1215,7 @@ $('minersMineBtn').onclick=()=>{showPage('claim');if(!mining)$('mineBtn').click(
 const ERRORS={insufficient_balance:'Not enough balance yet — mine more shares (0.1 HLF each), then claim.',
  claim_out_of_range:'Claim must be 0.1–10 HLF.',invalid_hlf_address:'Enter a valid Holoflash address first (create a wallet on the Wallet page).',
  duplicate_claim:'That claim was just submitted — check the Wallet page.',claim_rate_limited:'Too many claims today — try again tomorrow.',
- Load_failed:'Connection failed — check your internet and tap Claim again.',api_unreachable:'Server unreachable — try again in a minute.'};
+ Load_failed:'Connection failed — check your internet and tap Claim again.',api_unreachable:'Server unreachable — try again in a minute.',server_error_try_again:'Server hiccup — tap again in a few seconds.'};
 function friendly(e){const m=(e.message||'').replace(/ /g,'_');return ERRORS[m]||e.message}
 window.refreshWallet=async function(manual=true){
   const address=addrEl.value.trim();
@@ -1231,6 +1238,7 @@ window.refreshWallet=async function(manual=true){
 };
 $('wRefreshBtn').onclick=()=>refreshWallet(true);
 $('claimBtn').onclick=async()=>{
+  if($('claimBtn').disabled)return; $('claimBtn').disabled=true;
   try{
     const address=addrEl.value.trim();
     if(!address){showPage('wallet');setStatus('⚠️ Create your wallet first, then claim.');return}
@@ -1244,7 +1252,7 @@ $('claimBtn').onclick=async()=>{
     const r=await api('/api/claim',{address,amount:amt});
     setStatus('🧾 Claim #'+r.claim_id+' for '+r.amount_hlf+' HLF: '+r.status+' (manual approval, then paid on-chain).');
     const b=await api('/api/balance',{address:addrEl.value.trim()}); $('realBal').textContent=b.balance_hlf;
-  }catch(e){setStatus('⚠️ Claim failed: '+friendly(e))}
+  }catch(e){setStatus('⚠️ Claim failed: '+friendly(e))}finally{$('claimBtn').disabled=false}
 };
 
 // ---- Client-side wallet (keys never leave this device) ----
@@ -1436,6 +1444,7 @@ $('sendMaxBtn').onclick=async()=>{
   }catch(e){sendStatus('⚠️ '+friendly(e))}
 };
 $('sendBtn').onclick=async()=>{
+  if($('sendBtn').disabled)return; $('sendBtn').disabled=true;
   try{
     if(!currentWallet)throw new Error('restore_your_12_words_below_first_to_unlock_sending');
     const to=$('sendTo').value.trim();
@@ -1454,7 +1463,7 @@ $('sendBtn').onclick=async()=>{
     sendStatus('✅ Sent '+(amountSat/1e8)+' HLF. Tx: '+res.txid+' (fee '+(tx.feeSat/1e8)+' HLF). It confirms when the next block is mined.');
     log('📤 Sent '+(amountSat/1e8)+' HLF tx '+res.txid);
     setTimeout(()=>refreshWallet(false),3000);
-  }catch(e){sendStatus('⚠️ Send failed: '+friendly(e))}
+  }catch(e){sendStatus('⚠️ Send failed: '+friendly(e))}finally{$('sendBtn').disabled=false}
 };
 updateReceive();
 // Returning player: show saved address + allow backup re-download.
