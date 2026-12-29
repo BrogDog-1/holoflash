@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="hlf-build" content="zoom3">
+<meta name="hlf-build" content="zoom4">
 <meta name="theme-color" content="#0a0c12">
 <title>Holoflash Mining Game</title>
 <meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
@@ -315,27 +315,21 @@
   </section>
 
   <section class="page" id="page-claim">
-    <h2 style="margin:14px 0 4px">💰 Claim HLF</h2>
-  <div class="card" style="margin-top:16px;text-align:left">
-    <div class="t" style="font-weight:800">Mine &amp; claim real HLF</div>
-    <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Your Holoflash address (starts with H or hlf1). Balances persist on the server — claim what you mine, anytime. Address only, never a private key.</p>
-    <input id="addr" placeholder="H... or hlf1..." style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <button id="balBtn" style="flex:1;text-align:center">Check balance</button>
+    <!-- Mine & claim section removed per Nick (Dec 28). Hidden plumbing
+         only so wallet/miners JS references don't break; nothing shown. -->
+    <div style="display:none" aria-hidden="true">
+      <input id="addr" type="hidden">
+      <button id="balBtn" type="button"></button>
+      <b id="realBal">—</b><b id="shares">0</b>
+      <input id="claimAmt" type="hidden" value="0.1">
+      <button id="claimBtn" type="button"></button>
+      <p id="claimStatus"></p>
     </div>
-    <p style="color:#eef2ff;font-size:15px;margin:10px 0 0">Real balance: <b id="realBal">—</b> HLF · Shares mined: <b id="shares">0</b></p>
-    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <input id="claimAmt" type="number" min="0.1" max="10" step="0.1" value="0.1" style="width:110px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-      <button id="claimBtn" style="flex:1;text-align:center">Claim HLF</button>
-    </div>
-    <p id="claimStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
-  </div>
-
   </section>
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom3<br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom4<br>
   </footer>
 </div>
 
@@ -1584,7 +1578,7 @@ try{
 // so kill double-tap zoom in JS too. Single taps, scrolling, inputs,
 // buttons and links are untouched (coin mining fires on pointerdown).
 (function(){
-  var BUILD='zoom3', lastTouchEnd=0, interacted=false;
+  var BUILD='zoom4', lastTouchEnd=0, interacted=false;
   ['pointerdown','keydown','input'].forEach(function(ev){
     document.addEventListener(ev,function(){interacted=true;},{passive:true,capture:true});
   });
