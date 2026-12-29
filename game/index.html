@@ -2,17 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="hlf-build" content="zoom2">
 <meta name="theme-color" content="#0a0c12">
 <title>Holoflash Mining Game</title>
 <meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
 <style>
   :root{--bg:#0a0c12;--surface:#141926;--surface2:#1a2132;--line:#232c42;--text:#f2f5fb;--muted:#8b96b0;--accent:#7c5cff;--accent2:#22d3ee;--green:#34d399;--amber:#fbbf24;--radius:18px}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-  /* Tapping anywhere must not trigger iOS double-tap zoom (whole page zoomed
-     in/out on rapid taps). manipulation = pan + pinch-zoom still work,
-     double-tap zoom/delay gone. Applied page-wide, not just the coin. */
+  /* No zoom while tapping (Nick, Dec 28: whole page zoomed in/out).
+     iOS Safari largely ignores touch-action for double-tap zoom, so this is
+     belt-and-suspenders: viewport maximum-scale/user-scalable=no above,
+     manipulation page-wide, touch-action:none on the coin + bottom nav,
+     and JS double-tap/gesture preventDefault at the end of the page. */
   html,body,*{touch-action:manipulation}
+  .coin,.nav button{touch-action:none}
   html{scroll-behavior:smooth}
   body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;
     background-image:radial-gradient(560px 320px at 85% -60px,rgba(124,92,255,.28),transparent 65%),radial-gradient(480px 300px at -10% 240px,rgba(34,211,238,.14),transparent 65%)}
@@ -45,7 +49,7 @@
   .hero{margin:14px 0 4px;background:linear-gradient(165deg,#1b2340,#121827 60%);border:1px solid var(--line);
     border-radius:24px;padding:26px 16px 20px;text-align:center;box-shadow:0 20px 45px rgba(0,0,0,.45)}
   .hero .hint{color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;margin-top:16px}
-  .coin{width:158px;height:158px;margin:0 auto;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;position:relative;
+  .coin{width:158px;height:158px;margin:0 auto;border-radius:50%;display:grid;place-items:center;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;position:relative;
     background:conic-gradient(from 210deg,#a855f7,#2563eb,#22d3ee,#e879f9,#a855f7);padding:4px;
     box-shadow:0 0 0 8px rgba(124,92,255,.14),0 22px 55px rgba(0,0,0,.6);transition:transform .06s ease;animation:float 4s ease-in-out infinite}
   .coin:before{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px dashed rgba(125,211,252,.4);animation:spin 20s linear infinite}
@@ -332,7 +336,7 @@
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a><br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom2<br>
   </footer>
 </div>
 
@@ -1177,7 +1181,7 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['https://c341dc958d28c3.app.lhr.life','https://44e08aa90ae91d.app.lhr.life','https://7bc1c1c29e4696.app.lhr.life','https://f8bf0b69026afd.app.lhr.life','https://mwuzx-2606-54c1-1-6f--292-119.run.pinggy-free.link'];
+const API_BASES=['https://8ea1d594a308ca.app.lhr.life','https://3c35b8febe1992.app.lhr.life','https://ea5ecf0e0facc4.app.lhr.life','https://6db3ff00aeb3da.app.lhr.life','https://gdqib-2a04-4e41-20-7312--e445-f312.run.pinggy-free.link'];
 let apiBase=null;
 async function refreshEndpoints(){
   // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
@@ -1574,6 +1578,61 @@ try{
     if(!addrEl.value)addrEl.value=backup.address;
   }
 }catch(e){}
+</script>
+<script>
+// ---- No-zoom (game-app style) + self-update ----
+// Nick's iPhone still zoomed after touch-action:manipulation alone:
+// iOS Safari ignores touch-action for double-tap zoom on much of the page,
+// so kill double-tap zoom in JS too. Single taps, scrolling, inputs,
+// buttons and links are untouched (coin mining fires on pointerdown).
+(function(){
+  var BUILD='zoom2', lastTouchEnd=0, interacted=false;
+  ['pointerdown','keydown','input'].forEach(function(ev){
+    document.addEventListener(ev,function(){interacted=true;},{passive:true,capture:true});
+  });
+  document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
+  document.addEventListener('touchmove',function(e){
+    if(e.touches&&e.touches.length>1)e.preventDefault(); // pinch zoom
+  },{passive:false});
+  document.addEventListener('touchend',function(e){
+    var now=Date.now(), t=e.target;
+    var keep=t&&t.closest&&t.closest('input,textarea,select,label,a,summary,[contenteditable]');
+    var btn=t&&t.closest&&t.closest('button');
+    if(!keep&&now-lastTouchEnd<350){
+      e.preventDefault(); // double-tap zoom
+      if(btn&&!btn.disabled)btn.click(); // replace the click preventDefault ate
+    }
+    lastTouchEnd=now;
+  },{passive:false});
+  // Self-update: if a newer build is published, reload once with a
+  // cache-busting ?v= (only before the player starts interacting;
+  // otherwise show a tap-to-update pill so nothing is interrupted).
+  function go(build){
+    try{sessionStorage.setItem('hlf-updated-'+build,'1');}catch(e){}
+    var u=new URL(location.href); u.searchParams.set('v',build);
+    location.replace(u.toString());
+  }
+  function checkUpdate(){
+    fetch('version.json?t='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){
+        if(!j||!j.build||j.build===BUILD)return;
+        try{if(sessionStorage.getItem('hlf-updated-'+j.build))return;}catch(e){}
+        var busy=document.querySelector('input:focus,textarea:focus');
+        if(!interacted&&!busy){go(j.build);return;}
+        if(document.getElementById('hlfUpdate'))return;
+        var b=document.createElement('button'); b.id='hlfUpdate';
+        b.textContent='⚡ Update ready — tap to reload';
+        b.style.cssText='position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:99;padding:10px 16px;border-radius:99px;border:1px solid #22d3ee;background:#121827;color:#fff;font-weight:800;box-shadow:0 10px 30px rgba(0,0,0,.5)';
+        b.onclick=function(){go(j.build);};
+        document.body.appendChild(b);
+      }).catch(function(){});
+  }
+  setTimeout(checkUpdate,800);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)checkUpdate();});
+  window.addEventListener('pageshow',function(e){if(e.persisted)checkUpdate();});
+})();
 </script>
 </body>
 </html>
