@@ -800,8 +800,10 @@
     var candidates = (opts.utxos || []).map(function (u) {
       var kind = u.scriptPubKey === hex(p2pkhScript) ? 'legacy'
                : u.scriptPubKey === hex(p2wpkhScript) ? 'segwit' : null;
-      return { txid: u.txid, vout: u.vout, amountSat: u.amount_sat, kind: kind };
-    }).filter(function (u) { return u.kind && u.amountSat > 0; })
+      return { txid: u.txid, vout: u.vout, amountSat: u.amount_sat, kind: kind,
+               coinbase: !!u.coinbase, confirmations: u.confirmations || 0 };
+    }).filter(function (u) { return u.kind && u.amountSat > 0 &&
+      !(u.coinbase && (u.confirmations || 0) < 100); })
       .sort(function (a, b) { return b.amountSat - a.amountSat; });
     function estFee(inputs, nOutputs, outScripts) {
       var vb = 10 + inputs.reduce(function (s, u) { return s + (u.kind === 'segwit' ? 68 : 148); }, 0);
@@ -1187,7 +1189,7 @@ async function api(path,body){
   let lastErr=new Error('api_unreachable');
   for(const base of bases){
     try{
-      const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),7000);
+      const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),20000);
       let r; try{ r=await fetch(base+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ctl.signal}); }
       finally{ clearTimeout(timer); }
       const j=await r.json().catch(()=>null);
@@ -1309,7 +1311,7 @@ $('minersMineBtn').onclick=()=>{showPage('claim');if(!mining)toggleMining();};
 const ERRORS={insufficient_balance:'Not enough balance yet — mine more shares (0.1 HLF each), then claim.',
  claim_out_of_range:'Claim must be 0.1–10 HLF.',invalid_hlf_address:'Enter a valid Holoflash address first (create a wallet on the Wallet page).',
  duplicate_claim:'That claim was just submitted — check the Wallet page.',claim_rate_limited:'Too many claims today — try again tomorrow.',
- Load_failed:'Connection failed — check your internet and tap Claim again.',api_unreachable:'Server unreachable — try again in a minute.',server_error_try_again:'Server hiccup — tap again in a few seconds.'};
+ Load_failed:'Connection failed — check your internet and tap Claim again.',api_unreachable:'Server unreachable — try again in a minute.',AbortError:'Connection timed out — tap Send again.',tx_rejected:'Network rejected the transaction — tap Send again.',insufficient_onchain_balance:'Not enough spendable on-chain HLF yet (new mining coins need 100 confirmations).',server_error_try_again:'Server hiccup — tap again in a few seconds.'};
 function friendly(e){const m=(e.message||'').replace(/ /g,'_');return ERRORS[m]||e.message}
 window.updateAutoProg=function(pending){
   const bar=$('autoProg'); if(bar)bar.style.width=Math.min(100,(pending||0)*100)+'%';
@@ -1551,12 +1553,12 @@ $('sendMaxBtn').onclick=async()=>{
   try{
     const address=addrEl.value.trim(); if(!address)throw new Error('create_or_restore_wallet_first');
     sendStatus('Checking on-chain balance…');
-    const r=await api('/api/utxos',{address});
+    const r=await api('/api/utxos',{address,balance_only:true});
     // leave ~1000 sat for the network fee
     const maxSat=Math.max(0,Math.round(r.onchain_balance_hlf*1e8)-1000);
     $('sendAmt').value=(maxSat/1e8).toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
     $('wOnchain').textContent=r.onchain_balance_hlf;
-    sendStatus('On-chain balance: '+r.onchain_balance_hlf+' HLF ('+r.utxos.length+' coin(s)). Max leaves room for the fee.');
+    sendStatus('On-chain balance: '+r.onchain_balance_hlf+' HLF ('+(r.utxo_count||0)+' coin(s), spendable '+(r.spendable_balance_hlf??r.onchain_balance_hlf)+'). Max leaves room for the fee.');
   }catch(e){sendStatus('⚠️ '+friendly(e))}
 };
 $('sendBtn').onclick=async()=>{
@@ -1568,7 +1570,7 @@ $('sendBtn').onclick=async()=>{
     const feeRate=Math.max(1,parseFloat($('sendFeeRate').value)||1);
     HLFWallet.scriptForAddress(to); // validate recipient on-device
     sendStatus('Looking up your on-chain coins…');
-    const r=await api('/api/utxos',{address:currentWallet.address});
+    const r=await api('/api/utxos',{address:currentWallet.address,amount_hlf:amountSat/1e8});
     $('wOnchain').textContent=r.onchain_balance_hlf;
     const tx=HLFWallet.buildSignedTx({wallet:currentWallet,utxos:r.utxos,toAddress:to,
       amountSat:amountSat,feeRateSatVb:feeRate});

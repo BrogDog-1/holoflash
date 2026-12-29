@@ -475,8 +475,10 @@
     var candidates = (opts.utxos || []).map(function (u) {
       var kind = u.scriptPubKey === hex(p2pkhScript) ? 'legacy'
                : u.scriptPubKey === hex(p2wpkhScript) ? 'segwit' : null;
-      return { txid: u.txid, vout: u.vout, amountSat: u.amount_sat, kind: kind };
-    }).filter(function (u) { return u.kind && u.amountSat > 0; })
+      return { txid: u.txid, vout: u.vout, amountSat: u.amount_sat, kind: kind,
+               coinbase: !!u.coinbase, confirmations: u.confirmations || 0 };
+    }).filter(function (u) { return u.kind && u.amountSat > 0 &&
+      !(u.coinbase && (u.confirmations || 0) < 100); }) // immature coinbase can't spend
       .sort(function (a, b) { return b.amountSat - a.amountSat; });
     function estFee(inputs, nOutputs, outScripts) {
       var vb = 10 + inputs.reduce(function (s, u) { return s + (u.kind === 'segwit' ? 68 : 148); }, 0);
