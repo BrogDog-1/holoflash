@@ -1,5 +1,5 @@
 # Holoflash (HLF) — Supply & Founder Disclosure
-Updated 2026-12-28 ~5:28 PM PT (height 6,810). Keep this current;
+Updated 2026-12-28 evening PT (height 7,177). Keep this current;
 refresh amount before any exchange application or public announcement.
 
 ## Plain facts
@@ -17,9 +17,9 @@ refresh amount before any exchange application or public announcement.
   github.com/BrogDog-1) mined privately on one CPU node starting
   2026-12-27 evening PT, to mining address
   `HPqMM2k21gtfuy5XxT2RG6yNjCbu8kjAYp`, and mining continues.
-  At height 6,810 (2026-12-28 ~5:28 PM PT): issued supply
-  **340,500 HLF**; founder address holds **339,500 HLF** on-chain
-  (~99.7% of issued supply, ~1.62% of the 21M cap). The remainder is
+  At height 7,177 (2026-12-28 evening PT): issued supply
+  **358,850 HLF**; founder address holds **357,900 HLF** on-chain
+  (~99.7% of issued supply, ~1.70% of the 21M cap). The remainder is
   essentially the mining-game pool wallet
   `HQdMjueGtxpL3B97Qjm5iQtNv4M1yJA6UC` (998.5 HLF, funded from the
   founder wallet) plus 1.5 HLF of game claims paid to the founder.
@@ -27,18 +27,20 @@ refresh amount before any exchange application or public announcement.
   from the founder node; see verifiability limit below).
 - Because of that early private mining, describing HLF simply as
   "fair launch, no premine" is **not sufficient**. Accurate wording:
-  "No premine in code and no sale; founder mined ~1.6% of supply cap
+  "No premine in code and no sale; founder mined ~1.7% of supply cap
   privately before public launch — see DISCLOSURE.md."
 - Founder intent / sell policy: **not yet stated by founder.** Before
   any listing application, founder must state hold/sell intentions,
   any lockup, and update this file. No return, price, or profit is
   promised to anyone. HLF has no market and may be worth $0.
-- **Verifiability limit (honest):** as of 2026-12-28 there is no
-  publicly reachable seed node yet (home-PC seed configured but port
-  21333 not answering from the internet; see ROADMAP.md). The explorer
-  is a labeled snapshot from the founder node, not an independently
-  synced node. Early chain history is preserved intact and will seed
-  the public network; independent verification starts then.
+- **Verifiability:** public seed `kyizepp0.free.tryportwarp.cc:17884` published
+  2026-12-28 PT after verification: a fresh node synced genesis →
+  height 7,176 via the seed alone and its tip hash matched the
+  founder node (external port check 5/5). Anyone can now sync and
+  check these balances. Limits: the seed runs on the founder's home
+  PC via a free tunnel (may drop/reconnect, laptop must stay awake),
+  and the explorer is still a labeled founder-node snapshot, not
+  served live from the seed.
 - No other insider allocations, admin keys, alert keys, or freeze/
   mint controls exist in the chain parameters (see params.json and
   holoflash-full.patch).

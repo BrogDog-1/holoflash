@@ -7,7 +7,7 @@
 <div class="card"><h3>All non-coinbase transactions</h3><div id="txs"></div></div>
 <script>
 let D;fetch('data.json').then(r=>r.json()).then(d=>{D=d;
-summary.innerHTML=`<b>Height:</b> ${d.height}<br><b>Supply:</b> ${d.supply_hlf.toLocaleString()} HLF<br><b>Genesis:</b> ${d.genesis}<br><b>Best block:</b> ${d.bestblock}<br><b>Founder:</b> ${d.founder_address}<br><b>Founder balance:</b> ${d.founder_balance_hlf.toLocaleString()} HLF<br><b>Game pool wallet:</b> ${d.pool_wallet_balance_hlf} HLF<br><small>Snapshot ${d.generated_utc}. ${d.note}</small>`;
+summary.innerHTML=`<b>Height:</b> ${d.height}<br><b>Supply:</b> ${d.supply_hlf.toLocaleString()} HLF<br><b>Genesis:</b> ${d.genesis}<br><b>Best block:</b> ${d.bestblock}<br><b>Founder:</b> ${d.founder_address}<br><b>Founder balance:</b> ${d.founder_balance_hlf.toLocaleString()} HLF<br><b>Game pool wallet:</b> ${d.pool_wallet_balance_hlf} HLF<br><b>Public seed:</b> ${d.seed||'kyizepp0.free.tryportwarp.cc:17884'} (run: <code>./holoflashd -daemon -addnode=kyizepp0.free.tryportwarp.cc:17884</code>)<br><small>Snapshot ${d.generated_utc}. ${d.note}</small>`;
 blocks.innerHTML=d.recent_blocks.map(b=>`#${b.height} · ${b.txs} tx · ${new Date(b.time*1000).toLocaleString()}<br><small>${b.hash}</small>`).join('<hr>');
 txs.innerHTML=d.non_coinbase_txs.map(t=>`Block #${t.height}<br><small>${t.txid}</small>`).join('<hr>')||'None';
 });

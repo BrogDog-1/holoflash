@@ -23,10 +23,16 @@ wait, so Coinbase is last, not first.
       stock symbol — a confusion risk to disclose, not a blocker.
 
 ## Stage 1 — Verifiability (next, free)
-- [ ] Public seed node reachable on 21333 (home PC port-forward fixed
-      or Oracle Always Free host); founder node syncs it past the
-      snapshot height; only then publish the seed address
-- [ ] Independent node (not founder's) syncs from seed and matches tip
+- [x] Public seed node reachable: `kyizepp0.free.tryportwarp.cc:17884` (home PC via free
+      Portwarp tunnel; AT&T port-forward never answered externally).
+      Verified 2026-12-28 PT: seed reported height 7,061, then
+      founder peer synced_headers reached tip (7,142 / 7,144),
+      external port check 5/5, and a fresh node synced
+      genesis → 7,176 via the seed alone with tip hash matching
+      the founder node. Caveat: home-PC/free-tunnel seed may
+      drop/reconnect; laptop must stay awake.
+- [x] Fresh independent-datadir node syncs from seed and matches tip
+      (2026-12-28 PT, height 7,176; still no outside-operator node)
 - [ ] Explorer served from the seed node (live, not snapshot)
 - [ ] CI green on GitHub (workflow file must be added via web UI —
       the Muse GitHub App lacks workflow permission)

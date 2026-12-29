@@ -1,5 +1,5 @@
 # Holoflash (HLF) — Whitepaper / Technical Overview
-Updated 2026-12-28 PT (height 6,810, issued 340,500 HLF). No investment is offered; no returns promised.
+Updated 2026-12-28 PT (height 7,177, issued 358,850 HLF). No investment is offered; no returns promised.
 
 ## Purpose
 Holoflash is an independent SHA-256d proof-of-work chain forked from
@@ -10,8 +10,10 @@ It has no company, no ICO, no sale, and currently no market or
 liquidity, and no confirmed outside miners/users yet. A mining game
 with capped real payouts and a seed-phrase wallet is live at
 https://holoflash.pages.dev/ with a labeled explorer snapshot at
-https://holoflash.pages.dev/explorer/ (founder-node export; no public
-seed node reachable yet, so not independently synced). Most such forks remain worth ~$0;
+https://holoflash.pages.dev/explorer/ (founder-node export).
+Public seed `kyizepp0.free.tryportwarp.cc:17884` verified 2026-12-28 PT (fresh node
+synced genesis → 7,176 via the seed alone, tip matched founder;
+home-PC/free-tunnel seed, may drop/reconnect). Most such forks remain worth ~$0;
 adoption by miners/users/exchanges is not guaranteed.
 
 ## Parameters
@@ -35,12 +37,12 @@ Buried deployments (BIP34/65/66, CSV, SegWit, Taproot) active from
 height 0. No checkpoints, DNS seeds, or assumeutxo data yet.
 
 ## Distribution
-Coins are created only by mining. Founder mined 339,500 HLF
-(~99.7% of issued, ~1.62% of cap at height 6,810) privately before
-public launch (DISCLOSURE.md; verifiable on-chain once the seed is
-public). A 1,000 HLF game payout pool was funded from the founder
+Coins are created only by mining. Founder mined 357,900 HLF
+(~99.7% of issued, ~1.70% of cap at height 7,177) privately before
+public launch (DISCLOSURE.md; verifiable on-chain via the public
+seed above). A 1,000 HLF game payout pool was funded from the founder
 wallet; claims pay on-chain with caps and manual approval. Anyone may
-mine with the published node software once a public seed exists;
+mine with the published node software via `-addnode=kyizepp0.free.tryportwarp.cc:17884`;
 early difficulty is CPU-mineable, SHA-256 ASICs would dominate if
 hashpower arrives.
 
