@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="hlf-build" content="zoom8">
+<meta name="hlf-build" content="zoom9">
 <meta name="theme-color" content="#0a0c12">
 <title>Holoflash Mining Game</title>
 <meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
@@ -300,17 +300,6 @@
       <button id="pasteSeedBtn" style="flex:1;text-align:center">📋 Paste seed</button>
       <button id="seedRestoreBtn" style="flex:1;text-align:center">🌱 Restore wallet</button>
     </div>
-    <div class="t" style="font-weight:800;font-size:14px;margin-top:14px">Optional: restore an old encrypted backup file</div>
-    <p style="color:#c7d2fe;font-size:13px;margin:6px 0">
-      Only for backups made before seed wallets. Pick the file and enter its passphrase.
-      Decryption happens on your device; nothing is uploaded. New seed wallets need no password.</p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
-      <input id="restoreFile" type="file" accept=".json,application/json"
-        style="flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-      <input id="restorePass" type="password" autocomplete="current-password" placeholder="Backup passphrase"
-        style="flex:1;min-width:200px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
-      <button id="restoreBtn" style="flex:1;text-align:center">Restore backup</button>
-    </div>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
       <button id="showWifBtn" style="flex:1;text-align:center" disabled>👁 Show private key (WIF) — for importing into Holoflash Core</button>
     </div>
@@ -329,7 +318,7 @@
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom8<br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom9<br>
   </footer>
 </div>
 
@@ -1492,7 +1481,7 @@ if($('dlBackupBtn'))$('dlBackupBtn').onclick=()=>{
     downloadBackup(JSON.parse(raw));
   }catch(e){walletStatus('⚠️ '+e.message)}
 };
-$('restoreBtn').onclick=async()=>{
+if($('restoreBtn'))$('restoreBtn').onclick=async()=>{
   const file=$('restoreFile').files[0];
   if(!file){walletStatus('⚠️ Choose your encrypted backup file first.');return}
   try{
@@ -1611,7 +1600,7 @@ try{
 // so kill double-tap zoom in JS too. Single taps, scrolling, inputs,
 // buttons and links are untouched (coin mining fires on pointerdown).
 (function(){
-  var BUILD='zoom8', lastTouchEnd=0, interacted=false;
+  var BUILD='zoom9', lastTouchEnd=0, interacted=false;
   ['pointerdown','keydown','input'].forEach(function(ev){
     document.addEventListener(ev,function(){interacted=true;},{passive:true,capture:true});
   });
