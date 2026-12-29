@@ -1,13 +1,17 @@
 # Holoflash (HLF) — Whitepaper / Technical Overview
-Draft 2026-12-27 PT. No investment is offered; no returns promised.
+Updated 2026-12-28 PT (height 6,810, issued 340,500 HLF). No investment is offered; no returns promised.
 
 ## Purpose
 Holoflash is an independent SHA-256d proof-of-work chain forked from
 Bitcoin Core, created 2026-12-27 by Nick Brogdon. It exists as an
 open, mineable, fixed-supply digital currency experiment with the
 same monetary schedule as Bitcoin and its own genesis/network.
-It has no company, no ICO, no sale, and currently no market, users,
-or liquidity beyond the founder. Most such forks remain worth ~$0;
+It has no company, no ICO, no sale, and currently no market or
+liquidity, and no confirmed outside miners/users yet. A mining game
+with capped real payouts and a seed-phrase wallet is live at
+https://holoflash.pages.dev/ with a labeled explorer snapshot at
+https://holoflash.pages.dev/explorer/ (founder-node export; no public
+seed node reachable yet, so not independently synced). Most such forks remain worth ~$0;
 adoption by miners/users/exchanges is not guaranteed.
 
 ## Parameters
@@ -31,9 +35,11 @@ Buried deployments (BIP34/65/66, CSV, SegWit, Taproot) active from
 height 0. No checkpoints, DNS seeds, or assumeutxo data yet.
 
 ## Distribution
-Coins are created only by mining. Founder mined ~1%+ of supply
-privately before public launch (exact amount in DISCLOSURE.md,
-verifiable on-chain once the seed/explorer is public). Anyone may
+Coins are created only by mining. Founder mined 339,500 HLF
+(~99.7% of issued, ~1.62% of cap at height 6,810) privately before
+public launch (DISCLOSURE.md; verifiable on-chain once the seed is
+public). A 1,000 HLF game payout pool was funded from the founder
+wallet; claims pay on-chain with caps and manual approval. Anyone may
 mine with the published node software once a public seed exists;
 early difficulty is CPU-mineable, SHA-256 ASICs would dominate if
 hashpower arrives.
@@ -42,18 +48,16 @@ hashpower arrives.
 - Repo: https://github.com/BrogDog-1/holoflash
 - Release v0.1.0 (Linux x86_64): holoflashd + holoflash-cli,
   SHA256 published in repo/release.
-- Full source = Bitcoin Core upstream + holoflash-chainparams.patch
-  (2 files). See BUILD.md. Clean full-source publication + CI +
-  version-string rename are pending readiness items.
+- Full source = pinned Bitcoin Core commit + holoflash-full.patch
+  (4 files). See SOURCE-AND-BUILD.md. Client renamed Holoflash
+  v0.2.0; CI workflow written but pending web-UI add (GitHub App
+  lacks workflow permission); v0.2.0 release packaging pending.
 
 ## Roadmap (free, no promises)
-1. Publish disclosure + security docs (this package).
-2. Public seed node(s) + block explorer syncing the existing early
-   chain intact; add checkpoints after public sync.
-3. Recruit outside miners; harden peer discovery (DNS/hardcoded seeds).
-4. Small-exchange application (e.g. FreiExchange) once verifiable.
-5. Larger exchanges (incl. Coinbase) only if real demand/liquidity
-   and legal/compliance review support it.
+See ROADMAP.md: verifiability (public seed, independent explorer,
+CI, v0.2.0 release) -> outside miners/users -> small exchange with
+real liquidity -> legal/audit (paid, only if traction justifies) ->
+Coinbase only after that evidence exists.
 
 ## Risks
 Tiny hashpower (51% attack), no audit, retarget quirk, no market,
