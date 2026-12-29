@@ -443,7 +443,7 @@
     throw new Error('not_a_holoflash_address');
   }
   function parseAmountToSat(str) {
-    var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(String(str || '').trim());
+    var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(String(str || '').trim().replace(/[,\s_]/g, ''));
     if (!m) throw new Error('bad_amount');
     var sat = parseInt(m[1], 10) * 100000000 + parseInt(((m[2] || '') + '00000000').slice(0, 8), 10);
     if (!(sat > 0)) throw new Error('bad_amount');

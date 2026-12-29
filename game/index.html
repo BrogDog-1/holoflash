@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="hlf-build" content="zoom9">
+<meta name="hlf-build" content="wallet11">
 <meta name="theme-color" content="#0a0c12">
 <title>Holoflash Mining Game</title>
 <meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
@@ -234,11 +234,11 @@
     </div>
     <hr style="border:none;border-top:1px solid rgba(165,180,252,.25);margin:14px 0">
     <div class="t" style="font-weight:800">📤 Send HLF</div>
-    <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Signed <b>on your device</b> with your seed wallet — your seed and private key are <b>never sent to the server</b>. The server only looks up your public coins (UTXOs) and broadcasts the signed transaction. Sends use your <b>on-chain</b> balance (claimed HLF), not unclaimed mining balance. If you reloaded the page, restore your 12 words below first to unlock sending. Double-check the address — sends cannot be reversed.</p>
+    <p style="color:#c7d2fe;font-size:13px;margin:6px 0">Signed <b>on your device</b> with your seed wallet — your seed and private key are <b>never sent to the server</b>. The server only looks up your public coins (UTXOs) and broadcasts the signed transaction. Sends use your <b>on-chain</b> balance (claimed HLF), not unclaimed mining balance. Your wallet stays unlocked on this device (encrypted, device-only key) unless you tap Lock below — no need to re-type your 12 words each visit. New mining coins need 100 confirmations before they can be sent; Max uses only the spendable (mature) balance. Double-check the address — sends cannot be reversed.</p>
     <input id="sendTo" placeholder="Recipient H... or hlf1... address" autocomplete="off" autocapitalize="none" spellcheck="false"
       style="width:100%;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff;font-family:ui-monospace,Menlo,monospace">
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
-      <input id="sendAmt" type="number" min="0" step="0.00000001" placeholder="Amount (HLF)"
+      <input id="sendAmt" type="text" inputmode="decimal" autocomplete="off" placeholder="Amount (HLF)"
         style="flex:1;min-width:140px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
       <input id="sendFeeRate" type="number" min="1" step="1" value="1" title="Fee rate (sat/vB)"
         style="width:110px;padding:12px;border-radius:10px;border:1px solid rgba(165,180,252,.4);background:rgba(0,0,0,.35);color:#fff">
@@ -300,6 +300,14 @@
       <button id="pasteSeedBtn" style="flex:1;text-align:center">📋 Paste seed</button>
       <button id="seedRestoreBtn" style="flex:1;text-align:center">🌱 Restore wallet</button>
     </div>
+    <label style="display:flex;gap:8px;align-items:flex-start;color:#eef2ff;font-size:13px;margin-top:12px">
+      <input id="staySignedIn" type="checkbox" checked style="margin-top:2px">
+      <span><b>Stay signed in on this device</b> — no re-typing your 12 words each visit. Your key is encrypted with a device-only key (never sent to the server). ⚠️ Anyone with your unlocked phone/browser can send your HLF. Uncheck or tap Lock on a shared device.</span>
+    </label>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <button id="lockWalletBtn" style="flex:1;text-align:center">🔒 Lock wallet on this device</button>
+    </div>
+    <p id="lockStatus" style="color:#a5b4fc;font-size:12.5px;margin-top:6px"></p>
     <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
       <button id="showWifBtn" style="flex:1;text-align:center" disabled>👁 Show private key (WIF) — for importing into Holoflash Core</button>
     </div>
@@ -318,7 +326,7 @@
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build zoom10<br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build wallet11<br>
   </footer>
 </div>
 
@@ -768,7 +776,7 @@
     throw new Error('not_a_holoflash_address');
   }
   function parseAmountToSat(str) {
-    var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(String(str || '').trim());
+    var m = /^(\d+)(?:\.(\d{1,8}))?$/.exec(String(str || '').trim().replace(/[,\s_]/g, ''));
     if (!m) throw new Error('bad_amount');
     var sat = parseInt(m[1], 10) * 100000000 + parseInt(((m[2] || '') + '00000000').slice(0, 8), 10);
     if (!(sat > 0)) throw new Error('bad_amount');
@@ -1383,7 +1391,64 @@ function downloadBackup(backup){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-function adoptWallet(wallet,backup){
+
+// ---- Stay signed in: encrypted device session (no seed re-entry) ----
+// Private key only (never the 12 words) is AES-GCM encrypted with a
+// non-extractable CryptoKey kept in IndexedDB on this device. Ciphertext
+// in localStorage. Nothing secret is sent to any server or logged.
+// Anyone with the unlocked device/browser can use it — Lock deletes both.
+const HLF_SESSION_KEY='hlf-session-v1';
+function idbOpen(){return new Promise((res,rej)=>{const r=indexedDB.open('holoflash-wallet',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('keys');
+  r.onsuccess=()=>res(r.result); r.onerror=()=>rej(r.error);});}
+async function idbGet(k){const db=await idbOpen();return new Promise((res,rej)=>{
+  const q=db.transaction('keys').objectStore('keys').get(k);
+  q.onsuccess=()=>res(q.result); q.onerror=()=>rej(q.error);});}
+async function idbPut(k,v){const db=await idbOpen();return new Promise((res,rej)=>{
+  const q=db.transaction('keys','readwrite').objectStore('keys').put(v,k);
+  q.onsuccess=()=>res(); q.onerror=()=>rej(q.error);});}
+async function idbDel(k){const db=await idbOpen();return new Promise((res,rej)=>{
+  const q=db.transaction('keys','readwrite').objectStore('keys').delete(k);
+  q.onsuccess=()=>res(); q.onerror=()=>rej(q.error);});}
+const b64e=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function persistSession(wallet){
+  try{
+    const box=$('staySignedIn');
+    if(box&&!box.checked){await clearSession();return false;}
+    if(!crypto||!crypto.subtle||!window.indexedDB)return false;
+    let key=await idbGet('device-key');
+    if(!key){key=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+      await idbPut('device-key',key);}
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const plain=new TextEncoder().encode(JSON.stringify({privateKeyHex:wallet.privateKeyHex,address:wallet.address}));
+    const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,plain);
+    localStorage.setItem(HLF_SESSION_KEY,JSON.stringify({v:1,address:wallet.address,iv:b64e(iv),ciphertext:b64e(cipher)}));
+    const ls=$('lockStatus'); if(ls)ls.textContent='🔓 Staying signed in on this device. Tap Lock to require your 12 words again.';
+    return true;
+  }catch(e){return false;}
+}
+async function clearSession(){
+  try{localStorage.removeItem(HLF_SESSION_KEY);}catch(e){}
+  try{await idbDel('device-key');}catch(e){}
+}
+async function restoreSession(){
+  try{
+    const raw=localStorage.getItem(HLF_SESSION_KEY); if(!raw)return false;
+    const s=JSON.parse(raw); const key=await idbGet('device-key'); if(!key)return false;
+    const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(s.iv)},key,b64d(s.ciphertext));
+    const data=JSON.parse(new TextDecoder().decode(plain));
+    const wallet=HLFWallet.walletFromPrivateKey(HLFWallet.unhex(data.privateKeyHex));
+    if(wallet.address!==data.address||wallet.address!==s.address)return false;
+    adoptWallet(wallet,null,true);
+    walletStatus('🔓 Wallet unlocked on this device: '+wallet.address+' — no seed needed. Tap Lock to sign out.');
+    const ls=$('lockStatus'); if(ls)ls.textContent='🔓 Staying signed in on this device. Tap Lock to require your 12 words again.';
+    refreshWallet(false);
+    return true;
+  }catch(e){return false;}
+}
+
+function adoptWallet(wallet,backup,fromSession){
   currentWallet=wallet;
   addrEl.value=wallet.address;
   try{localStorage.setItem('hlf-addr',wallet.address)}catch(e){}
@@ -1394,6 +1459,7 @@ function adoptWallet(wallet,backup){
   $('showWifBtn').disabled=false;
   $('wifOut').textContent='';
   if(window.updateReceive)updateReceive();
+  if(!fromSession)persistSession(wallet);
 }
 let confirmIdx=[];
 function showSeedStep(step){
@@ -1437,7 +1503,7 @@ $('confirmSeedBtn').onclick=()=>{
   $('seedWords').innerHTML=''; $('confirmFields').innerHTML='';
   $('seedBox').style.display='none';
   currentWallet.mnemonic=null;
-  walletStatus('✅ Wallet ready: '+currentWallet.address+' — address filled in below. Restore anytime with your 12 words.');
+  walletStatus('✅ Wallet ready: '+currentWallet.address+' — address filled in below. You stay signed in on this device — no re-typing your 12 words.');
   log('✅ Recovery phrase confirmed: '+currentWallet.address);
 };
 async function copyText(text,label){
@@ -1554,11 +1620,14 @@ $('sendMaxBtn').onclick=async()=>{
     const address=addrEl.value.trim(); if(!address)throw new Error('create_or_restore_wallet_first');
     sendStatus('Checking on-chain balance…');
     const r=await api('/api/utxos',{address,balance_only:true});
-    // leave ~1000 sat for the network fee
-    const maxSat=Math.max(0,Math.round(r.onchain_balance_hlf*1e8)-1000);
+    // Max = SPENDABLE (mature) only. Immature coinbase (<100 conf) cannot
+    // be sent yet — using total balance here set an impossible amount.
+    const spendable=(r.spendable_balance_hlf??r.onchain_balance_hlf);
+    const maturing=Math.max(0,r.onchain_balance_hlf-spendable);
+    const maxSat=Math.max(0,Math.round(spendable*1e8)-1000000); // 0.01 fee buffer
     $('sendAmt').value=(maxSat/1e8).toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
     $('wOnchain').textContent=r.onchain_balance_hlf;
-    sendStatus('On-chain balance: '+r.onchain_balance_hlf+' HLF ('+(r.utxo_count||0)+' coin(s), spendable '+(r.spendable_balance_hlf??r.onchain_balance_hlf)+'). Max leaves room for the fee.');
+    sendStatus('Spendable now: '+spendable.toLocaleString('en-US')+' HLF'+(maturing>0?(' · '+maturing.toLocaleString('en-US')+' HLF still maturing (needs 100 confirmations)'):'')+' · total '+r.onchain_balance_hlf.toLocaleString('en-US')+' HLF. Max set to spendable minus fee.');
   }catch(e){sendStatus('⚠️ '+friendly(e))}
 };
 $('sendBtn').onclick=async()=>{
@@ -1572,6 +1641,14 @@ $('sendBtn').onclick=async()=>{
     sendStatus('Looking up your on-chain coins…');
     const r=await api('/api/utxos',{address:currentWallet.address,amount_hlf:amountSat/1e8});
     $('wOnchain').textContent=r.onchain_balance_hlf;
+    const spendableSat=Math.round(((r.spendable_balance_hlf??r.onchain_balance_hlf))*1e8);
+    if(amountSat>spendableSat-1000000){
+      const maxSat=Math.max(0,spendableSat-1000000);
+      const maturing=Math.max(0,r.onchain_balance_hlf-(r.spendable_balance_hlf??r.onchain_balance_hlf));
+      $('sendAmt').value=(maxSat/1e8).toFixed(8).replace(/0+$/,'').replace(/\.$/,'');
+      sendStatus('⚠️ Only '+(spendableSat/1e8).toLocaleString('en-US')+' HLF is spendable now'+(maturing>0?(' — '+maturing.toLocaleString('en-US')+' HLF is still maturing (mining coins need 100 confirmations)'):'')+'. Amount set to Max '+(maxSat/1e8).toLocaleString('en-US')+' HLF — tap Send HLF again to send that, or wait for the rest to mature.');
+      return;
+    }
     const tx=HLFWallet.buildSignedTx({wallet:currentWallet,utxos:r.utxos,toAddress:to,
       amountSat:amountSat,feeRateSatVb:feeRate});
     const ok=confirm('Send '+(amountSat/1e8)+' HLF to\n'+to+'\nNetwork fee: '+(tx.feeSat/1e8)+' HLF\n\nSigned on your device. This cannot be reversed.');
@@ -1584,6 +1661,14 @@ $('sendBtn').onclick=async()=>{
   }catch(e){sendStatus('⚠️ Send failed: '+friendly(e))}finally{$('sendBtn').disabled=false}
 };
 updateReceive();
+if($('lockWalletBtn'))$('lockWalletBtn').onclick=async()=>{
+  await clearSession(); currentWallet=null;
+  $('showWifBtn').disabled=true; $('wifOut').textContent='';
+  walletStatus('🔒 Locked. Restore your 12 words below to unlock sending again.');
+  const ls=$('lockStatus'); if(ls)ls.textContent='🔒 Locked on this device.';
+  sendStatus('Wallet locked — restore your 12 words below to send.');
+};
+restoreSession();
 // Returning player: show saved address + allow backup re-download.
 try{
   const raw=localStorage.getItem('hlf-encrypted-backup');
@@ -1602,7 +1687,7 @@ try{
 // so kill double-tap zoom in JS too. Single taps, scrolling, inputs,
 // buttons and links are untouched (coin mining fires on pointerdown).
 (function(){
-  var BUILD='zoom9', lastTouchEnd=0, interacted=false;
+  var BUILD='wallet11', lastTouchEnd=0, interacted=false;
   ['pointerdown','keydown','input'].forEach(function(ev){
     document.addEventListener(ev,function(){interacted=true;},{passive:true,capture:true});
   });
