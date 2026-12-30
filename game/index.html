@@ -1176,7 +1176,7 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['https://be45f411b6c4f5.app.lhr.life','https://c310dfc25dab7f.app.lhr.life','https://ea9a7c0bf31241.app.lhr.life','https://e91fd510a1856d.app.lhr.life','https://ewnen-2606-54c1-1-6f--3c0-55.run.pinggy-free.link'];
+const API_BASES=['https://be45f411b6c4f5.app.lhr.life','https://b0ea5ea11efff2.app.lhr.life','https://ewnen-2606-54c1-1-6f--3c0-55.run.pinggy-free.link','https://ea9a7c0bf31241.app.lhr.life','https://e91fd510a1856d.app.lhr.life'];
 let apiBase=null;
 async function refreshEndpoints(){
   // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
