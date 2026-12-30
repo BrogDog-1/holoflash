@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="hlf-build" content="wallet11">
+<meta name="hlf-build" content="game13">
 <meta name="theme-color" content="#0a0c12">
 <title>Holoflash Mining Game</title>
 <meta name="description" content="Holoflash (HLF) mining game. Mine real proof-of-work shares in your browser and claim real HLF from the capped 1,000 HLF payout pool. Payouts are recorded on the Holoflash chain.">
@@ -101,6 +101,36 @@
     .grid{grid-template-columns:repeat(2,1fr)}.shop{grid-template-columns:1fr}.card{padding:13px}.card .v{font-size:21px}
     .sub{font-size:11.5px}h1{font-size:18px}}
   @media(prefers-reduced-motion:reduce){.coin,.coin:before,.live i{animation:none}}
+  /* ===== game13: 2026 glass redesign, phone-first ===== */
+  :root{--bg:#070812;--surface:rgba(255,255,255,.055);--surface2:rgba(255,255,255,.09);--line:rgba(255,255,255,.12);--radius:22px}
+  body{background:#070812;background-image:radial-gradient(700px 420px at 90% -80px,rgba(168,85,247,.38),transparent 65%),radial-gradient(620px 380px at -15% 260px,rgba(34,211,238,.24),transparent 65%),radial-gradient(520px 520px at 55% 110%,rgba(236,72,153,.16),transparent 65%);background-attachment:fixed}
+  .card,.miner,.warn,.hero{backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);box-shadow:0 18px 50px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.14)}
+  .card{border-radius:22px;transition:transform .25s cubic-bezier(.2,.9,.25,1.2),border-color .25s}
+  button{border-radius:18px;backdrop-filter:blur(14px);transition:transform .18s cubic-bezier(.2,.9,.25,1.4),filter .18s,box-shadow .18s}
+  button:active{transform:scale(.965)}
+  .nav{background:rgba(14,15,30,.62);backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border-radius:28px;box-shadow:0 24px 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.16)}
+  .nav button.on{background:linear-gradient(135deg,#a855f7,#2563eb 55%,#06b6d4);box-shadow:0 12px 30px rgba(124,92,255,.55)}
+  .hero{border-radius:32px;background:linear-gradient(160deg,rgba(168,85,247,.24),rgba(255,255,255,.05) 45%,rgba(34,211,238,.16))}
+  .coin{box-shadow:0 0 0 8px rgba(168,85,247,.16),0 0 70px rgba(124,92,255,.65),0 26px 60px rgba(0,0,0,.65)}
+  h1{font-size:23px;letter-spacing:-.02em} h2{letter-spacing:-.02em}
+  .badge{background:rgba(255,255,255,.07);backdrop-filter:blur(12px)}
+  input,textarea{border-radius:16px!important;background:rgba(255,255,255,.06)!important;backdrop-filter:blur(10px)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+  .step{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:12px 10px;font-size:12px;color:var(--muted);line-height:1.45;backdrop-filter:blur(18px)}
+  .step b{display:block;color:var(--text);font-size:13px;margin-bottom:2px}
+  .step.done{border-color:rgba(52,211,153,.55)} .step.done b{color:var(--green)}
+  .priceCard{display:flex;align-items:center;gap:14px;text-align:left;flex-wrap:wrap}
+  .priceCard .pv{font-size:30px;font-weight:900;letter-spacing:-.02em}
+  .up{color:var(--green);font-weight:800}.down{color:#fb7185;font-weight:800}
+  .chartFrame{width:100%;height:380px;border:0;border-radius:18px;margin-top:12px;background:#0d111c}
+  #claimBtn,#wrapBtn{background:linear-gradient(135deg,#a855f7,#2563eb 55%,#06b6d4);border-color:transparent;font-weight:900;color:#fff;box-shadow:0 14px 34px rgba(124,92,255,.5);text-align:center}
+  .affordable{border-color:rgba(52,211,153,.65)!important;box-shadow:0 0 0 1px rgba(52,211,153,.35),0 16px 40px rgba(52,211,153,.14)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+  .pop{animation:pop .45s cubic-bezier(.2,.9,.25,1.4)}
+  .connOff{color:#fbbf24!important;border-color:rgba(251,191,36,.5)!important;background:rgba(251,191,36,.1)!important}
+  .connOff i{background:#fbbf24!important}
+  @media(max-width:560px){.steps{grid-template-columns:1fr 1fr 1fr;gap:6px}.step{padding:10px 8px;font-size:11px}.chartFrame{height:320px}}
+
 </style>
 </head>
 <body>
@@ -113,21 +143,38 @@
   </header>
   <div class="badges"><span class="badge">⚡ Real 1,000 HLF pool</span><span class="badge pink">🌱 12-word wallet</span><span class="badge">⛏️ Browser mining</span><span class="badge">0.1 HLF / share</span></div>
 
+
+  <div class="steps" id="onboard">
+    <div class="step" id="step1"><b>1 · Wallet</b>Create your 12-word wallet</div>
+    <div class="step" id="step2"><b>2 · Tap &amp; mine</b>Each block = +0.1 real HLF</div>
+    <div class="step" id="step3"><b>3 · Get paid</b>Auto-send at 1.0 HLF · wrap to Solana</div>
+  </div>
   <details class="warn"><summary>⚡ Real HLF payouts are live — how it works</summary><div class="body">⚡ <b>Real HLF payouts are live.</b> Tap mining is real: completing a tap block (tap + built-in miners) automatically solves a proof-of-work share in your browser, each share credits <b>0.1 HLF</b> to your server balance,
   and earnings auto-send straight to your wallet on-chain at 1.0 HLF (daily caps apply, no claiming).
   Payouts come from a capped 1,000 HLF pool and are recorded <b>on the Holoflash chain</b>.
   Points/upgrades are game progression — the real HLF credit comes from the server-verified share each tap block triggers.
-  HLF has no market price yet. Your 12-word seed wallet is generated on your device and never sent to the server — only your public address is. <b>Public seed node:</b> <code>kyizepp0.free.tryportwarp.cc:17884</code> — run your own node with <code>./holoflashd -daemon -addnode=kyizepp0.free.tryportwarp.cc:17884</code> to verify the chain yourself (home-PC seed, may drop/reconnect).</div></details>
+  Wrapped HLF trades on Raydium with tiny liquidity — price can swing hard. Your 12-word seed wallet is generated on your device and never sent to the server — only your public address is. <b>Public seed node:</b> <code>kyizepp0.free.tryportwarp.cc:17884</code> — run your own node with <code>./holoflashd -daemon -addnode=kyizepp0.free.tryportwarp.cc:17884</code> to verify the chain yourself (home-PC seed, may drop/reconnect).</div></details>
 
   <nav class="nav" id="nav">
     <button data-page="mine"><span class="ic">⛏️</span>Mine</button>
     <button data-page="miners"><span class="ic">🖥️</span>Miners</button>
     <button data-page="wallet"><span class="ic">👛</span>Wallet</button>
-    <button data-page="claim"><span class="ic">💰</span>Claim</button>
+    <button data-page="wrap"><span class="ic">🌉</span>Wrap</button>
   </nav>
 
   <section class="page" id="page-mine">
   <div class="hero"><div class="coin" id="coin" title="Tap to mine"><img src="https://holoflash.pages.dev/logo.jpg" alt="Holoflash (HLF) logo"></div><div class="hint">Tap the coin to mine</div><p id="tapRealStatus" style="color:#7dd3fc;font-size:12.5px;font-weight:700;margin-top:10px">⛏️ Faster points = more HLF · tap block = +0.1 real HLF, auto-sent at 1.0</p></div>
+
+  <div class="card priceCard" style="margin:14px 0">
+    <div style="flex:1;min-width:170px"><div class="k">Wrapped HLF price (Raydium)</div>
+      <div class="pv" id="hlfPrice">—</div>
+      <div id="hlfPriceMeta" style="color:var(--muted);font-size:12.5px;margin-top:3px">Loading live price… tiny liquidity, price can swing hard.</div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a href="https://raydium.io/swap/?inputMint=sol&outputMint=8zzLhYyRgzfewVZD2a7t9zf2SUDRgQu9g1qd9bsKD5uL" target="_blank" rel="noopener"><button type="button">Buy wHLF</button></a>
+      <button type="button" id="chartToggle">📈 Chart</button>
+    </div>
+    <div id="chartBox" style="display:none;width:100%"></div>
+  </div>
   <div class="grid">
     <div class="card"><div class="v" id="bal">0</div><div class="k">Game points</div></div>
     <div class="card"><div class="v" id="height">0</div><div class="k">Game blocks</div></div>
@@ -162,7 +209,7 @@
     <div class="shop" id="minerShop"></div>
     <div class="card" style="margin-top:16px;text-align:left">
       <div class="t" style="font-weight:800">How rewards work</div>
-      <p style="color:#c7d2fe;font-size:13px;line-height:1.6;margin-top:6px">1. Faster accumulation of points earns you more HLF: tap power + upgrades + miners all add hashes/sec toward the next block while the app is open — points/sec → blocks → HLF. No offline real earnings.<br>2. Completing a block automatically solves a real proof-of-work share — 0.1 HLF per accepted share, auto-sent to your wallet at 1.0 HLF. Server caps: 60 shares/hr, 10 HLF/day per address/IP, 100/day global, 1,000 pool.<br>3. Claim from 0.1 HLF on the Claim page. Manual approval, then paid on-chain from the capped 1,000 HLF pool. Daily caps apply. No guaranteed returns; HLF has no market price yet.</p>
+      <p style="color:#c7d2fe;font-size:13px;line-height:1.6;margin-top:6px">1. Faster accumulation of points earns you more HLF: tap power + upgrades + miners all add hashes/sec toward the next block while the app is open — points/sec → blocks → HLF. No offline real earnings.<br>2. Completing a block automatically solves a real proof-of-work share — 0.1 HLF per accepted share, auto-sent to your wallet at 1.0 HLF. Server caps: 60 shares/hr, 10 HLF/day per address/IP, 100/day global, 1,000 pool.<br>3. Earnings auto-send at 1.0 HLF, or use the one Claim button on the Wallet page from 0.1 HLF (manual approval). Paid on-chain from the capped 1,000 HLF pool. Daily caps apply. No guaranteed returns; Wrapped HLF trades on Raydium with tiny liquidity — price can swing hard.</p>
     </div>
   </section>
 
@@ -170,7 +217,7 @@
     <h2 style="margin:14px 0 4px">👛 Wallet</h2>
     <div class="card" style="text-align:center">
       <div class="k">Wallet balance (on-chain)</div>
-      <div class="v" id="wBigBal" style="font-size:34px">— HLF</div>
+      <div class="v" id="wBigBal" style="font-size:34px">— HLF</div><div id="wUsd" style="color:#7dd3fc;font-size:13px;font-weight:700;margin-top:4px">USD estimate loads with live price</div>
       <div class="k" style="margin-top:6px">Your address</div>
       <p id="wBigAddr" style="color:#eef2ff;font-size:13px;font-weight:700;margin:4px 0;word-break:break-all">No wallet connected yet — create/restore below, or paste an address in Check balance.</p>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px">
@@ -199,15 +246,16 @@
       <div class="card"><div class="v" id="wOnchain">—</div><div class="k">On-chain wallet balance (HLF)</div></div>
     </div>
     <div class="card" style="text-align:left">
-      <div class="t" style="font-weight:800">Claims</div>
+      <div class="t" style="font-weight:800">Earnings</div>
       <p style="color:#eef2ff;font-size:15px;margin:8px 0 0">Pending to wallet: <b id="realBal">—</b> / 1.0 HLF · Shares mined: <b id="shares">0</b></p>
       <div class="bar" style="margin-top:10px"><i id="autoProg" style="width:0%"></i></div>
-      <p style="color:#8b96b0;font-size:12.5px;margin:8px 0 0">⚡ No claiming — tap earnings auto-send on-chain to your address at 1.0 HLF.</p>
+      <p style="color:#8b96b0;font-size:12.5px;margin:8px 0 0">⚡ Auto-sends on-chain at 1.0 HLF — or tap Claim to request your pending balance early (min 0.1, manual approval).</p>
       <p id="sentLine" style="color:#7dd3fc;font-size:13px;margin-top:6px;word-break:break-all"></p>
       <p id="claimStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
       <div id="wClaims" style="color:#c7d2fe;font-size:13px;line-height:1.7;margin-top:8px">Create or restore your wallet below, then refresh.</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-        <button id="wRefreshBtn" style="flex:1;text-align:center">🔄 Refresh balance &amp; claims</button>
+        <button id="claimBtn" style="flex:1;text-align:center" disabled>💰 Claim</button>
+        <button id="wRefreshBtn" style="flex:1;text-align:center">🔄 Refresh</button>
       </div>
       <p id="wStatus" style="color:#fde68a;font-size:13px;margin-top:8px"></p>
     </div>
@@ -315,18 +363,30 @@
   </div>
   </section>
 
-  <section class="page" id="page-claim">
-    <!-- Mine & claim section removed per Nick (Dec 28). Hidden plumbing
-         only so wallet/miners JS references don't break; nothing shown. -->
-    <div style="display:none" aria-hidden="true">
-      <input id="addr" type="hidden">
-      <button id="balBtn" type="button"></button>
+  <section class="page" id="page-wrap">
+    <h2 style="margin:14px 0 4px">🌉 Wrap HLF → Solana</h2>
+    <p style="color:#c7d2fe;font-size:13.5px;line-height:1.6">Turn native HLF into <b>wrapped HLF (wHLF)</b> in your Phantom wallet, backed 1:1 by HLF locked in the reserve. Min 10 HLF · cap 500,000 total · zero bridge fee. Mint is manual after 6 confirmations — usually minutes, not instant. Never send native HLF straight to a Solana address.</p>
+    <div class="card" style="text-align:left;margin-top:14px">
+      <div class="t" style="font-weight:850">1 · Your Phantom (Solana) address</div>
+      <input id="wrapPhantom" placeholder="Phantom Solana address (not your HLF address)" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;padding:14px;margin-top:10px;font-family:ui-monospace,Menlo,monospace">
+      <div class="t" style="font-weight:850;margin-top:16px">2 · Amount of HLF to wrap</div>
+      <input id="wrapAmt" type="text" inputmode="decimal" placeholder="Amount (HLF, min 10)" autocomplete="off" style="width:100%;padding:14px;margin-top:10px">
+      <p style="color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.55">Reserve (locked 1:1): <code style="color:#7dd3fc;word-break:break-all">HLVVs1UDzEurHY4LT9crfDHjEqyXxcGbeX</code></p>
+      <button id="wrapBtn" style="width:100%;margin-top:14px;padding:16px">🌉 Wrap HLF</button>
+      <p id="wrapStatus" style="color:#fde68a;font-size:13px;margin-top:10px;line-height:1.55;word-break:break-all"></p>
     </div>
+    <div class="card" style="text-align:left;margin-top:14px">
+      <div class="t" style="font-weight:850">Wrap status</div>
+      <p id="wrapStats" style="color:#c7d2fe;font-size:13.5px;line-height:1.7;margin-top:8px">Tap Refresh status to check reserve, supply and your Phantom wHLF.</p>
+      <button id="wrapRefreshBtn" style="width:100%;margin-top:10px;text-align:center">🔄 Refresh status</button>
+      <p style="color:var(--muted);font-size:12.5px;margin-top:10px;line-height:1.55">Steps: send to reserve → 6 confirmations → manual mint to Phantom. If wHLF is hidden in Phantom: Home → Tokens → sliders icon → turn HLF on.</p>
+    </div>
+    <div style="display:none" aria-hidden="true"><input id="addr" type="hidden"><button id="balBtn" type="button"></button></div>
   </section>
 
   <footer>
     Holoflash (HLF) — SHA-256 proof-of-work, 21M cap, 50 HLF/block, halving every 210,000 blocks.<br>
-    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build wallet11<br>
+    Code &amp; releases: <a href="https://github.com/BrogDog-1/holoflash">github.com/BrogDog-1/holoflash</a> · <a href="explorer/">⛓️ Explorer</a> · build game13<br>
   </footer>
 </div>
 
@@ -1055,7 +1115,7 @@ const UPGRADES=[
  {id:'asic', icon:'🏭', name:'ASIC Miner',  desc:'+120 auto hash/sec — earns real HLF while open', base:2500, mult:1.9, apply:s=>s.auto+=120},
  {id:'farm', icon:'⚡', name:'Mining Farm', desc:'+1,000 auto hash/sec — earns real HLF while open', base:18000, mult:2.0, apply:s=>s.auto+=1000},
 ];
-let S=load(); if(!S.miners)S.miners={};
+let S=load(); window.S=S; if(!S.miners)S.miners={};
 function fresh(){return{bal:0,height:0,perTap:1,auto:0,hashes:0,owned:{},miners:{}}}
 function load(){try{return Object.assign(fresh(),JSON.parse(localStorage.getItem('hlf-game')||'{}'))}catch(e){return fresh()}}
 function save(){try{localStorage.setItem('hlf-game',JSON.stringify(S))}catch(e){}}
@@ -1084,7 +1144,7 @@ function render(){
   const rl=$('rateLine');
   if(rl)rl.textContent='⚡ '+(autoRate>0?('Auto '+fmt(autoRate)+' pts/sec ≈ '+(autoRate/needed()*3600).toFixed(1)+' blocks/hr ≈ '+(autoRate/needed()*360).toFixed(2)+' HLF/hr'):'Tap power '+fmt(S.perTap)+'/tap')+' · faster points = more HLF (caps apply)';
   document.querySelectorAll('#shop button').forEach((b,i)=>{
-    const u=UPGRADES[i]; b.disabled=S.bal<cost(u);
+    const u=UPGRADES[i]; b.disabled=S.bal<cost(u); b.classList.toggle('affordable',S.bal>=cost(u));
     b.querySelector('.c').textContent='Cost: '+fmt(cost(u))+' game points · Owned: '+(S.owned[u.id]||0);
   });
   save(); if(window.renderMiners)renderMiners();
@@ -1093,7 +1153,7 @@ UPGRADES.forEach(u=>{
   const b=document.createElement('button');
   b.innerHTML='<div class="t">'+u.icon+' '+u.name+'</div><div class="d">'+u.desc+'</div><div class="c"></div>';
   b.onclick=()=>{const c=cost(u); if(S.bal<c)return; S.bal-=c; S.owned[u.id]=(S.owned[u.id]||0)+1; u.apply(S);
-    log(u.icon+' Bought '+u.name+' for '+fmt(c)+' game points'); render();};
+    log(u.icon+' Bought '+u.name+' for '+fmt(c)+' game points'); const bc=$('bal').parentElement; bc.classList.remove('pop'); void bc.offsetWidth; bc.classList.add('pop'); render();};
   $('shop').appendChild(b);
 });
 $('coin').addEventListener('pointerdown',e=>{
@@ -1108,7 +1168,7 @@ render();
 
 // ---- Pages (Mine / Miners / Wallet / Claim) ----
 function showPage(name){
-  if(!['mine','miners','wallet','claim'].includes(name))name='mine';
+  if(name==='claim')name='wallet'; if(!['mine','miners','wallet','wrap'].includes(name))name='mine';
   document.querySelectorAll('.page').forEach(p=>p.classList.toggle('on',p.id==='page-'+name));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.page===name));
   if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
@@ -1176,7 +1236,7 @@ $('shares').textContent=shareCount;
 function setStatus(m){statusEl.textContent=m}
 // API endpoints: same origin first (tunnel-hosted), then public tunnels.
 // Front-end can live on a stable static host; payouts stay server-side.
-const API_BASES=['https://3c126da2dbb14e.app.lhr.life','https://7971152b947ca6.app.lhr.life','https://be45f411b6c4f5.app.lhr.life','https://c407dccbbab6ae.app.lhr.life','https://ewnen-2606-54c1-1-6f--3c0-55.run.pinggy-free.link'];
+const API_BASES=['https://3c126da2dbb14e.app.lhr.life','https://7971152b947ca6.app.lhr.life','https://31cd19aff7ddbd.app.lhr.life','https://53dc54a36cbcf8.app.lhr.life','https://ewnen-2606-54c1-1-6f--3c0-55.run.pinggy-free.link'];
 let apiBase=null;
 async function refreshEndpoints(){
   // Static hosts (Cloudflare Pages + GitHub Pages) carry endpoints.json so a
@@ -1203,13 +1263,13 @@ async function api(path,body){
       const j=await r.json().catch(()=>null);
       if(j===null) throw new Error('http_'+r.status);
       if(!r.ok) throw new Error(j.error||('http_'+r.status));
-      apiBase=base; return j;
+      apiBase=base; document.dispatchEvent(new Event('hlf-api-ok')); return j;
     }catch(e){ lastErr=e; if(apiBase===base)apiBase=null;
       if(!/http_|api_unreachable|Failed to fetch|Load failed|NetworkError|AbortError|aborted/.test(e.name+' '+e.message)) throw e; }
   }
   if(!api._retried){api._retried=true;
     try{await refreshEndpoints();return await api(path,body)}finally{api._retried=false}}
-  throw lastErr;
+  document.dispatchEvent(new Event('hlf-api-fail')); throw lastErr;
 }
 function sha256(ascii){ // compact public-domain style implementation
   function rr(v,a){return (v>>>a)|(v<<(32-a))}
@@ -1255,7 +1315,7 @@ async function mineLoop(){
       shareCount++; try{localStorage.setItem('hlf-shares',String(shareCount))}catch(e){}
       $('shares').textContent=shareCount;
       $('realBal').textContent=res.balance_hlf;
-      setStatus('✅ Share accepted: +'+res.credited_hlf+' HLF. Balance '+res.balance_hlf+' HLF — claim anytime from 0.1 HLF.');
+      setStatus('✅ Share accepted: +'+res.credited_hlf+' HLF. Balance '+res.balance_hlf+' HLF — auto-sends at 1.0 HLF.');
       log('⚡ Real share credited +'+res.credited_hlf+' HLF (balance '+res.balance_hlf+')');
     }catch(err){
       setStatus('⚠️ '+err.message+' — retrying in 10s');
@@ -1268,7 +1328,7 @@ function toggleMining(){
   if(!/^(H[1-9A-HJ-NP-Za-km-z]{25,40}|hlf1[ac-hj-np-z02-9]{20,80})$/.test(address)){setStatus('⚠️ Enter a valid Holoflash address first.');return}
   try{localStorage.setItem('hlf-addr',address)}catch(e){}
   mining=!mining;
-  if(mining){setStatus('⛏️ Real mining started…');mineLoop()}else setStatus('Mining stopped. Balance persists — claim what you mined anytime.');
+  if(mining){setStatus('⛏️ Real mining started…');mineLoop()}else setStatus('Mining stopped. Balance persists — auto-sends at 1.0 HLF.');
 }
 // Tap block = real HLF credit: each completed tap/miner block queues one
 // server-authoritative PoW share (0.1 HLF, existing caps/rate limits).
@@ -1315,7 +1375,7 @@ $('balBtn').onclick=async()=>{
     $('realBal').textContent=r.balance_hlf; setStatus('Balance: '+r.balance_hlf+' HLF');
   }catch(e){setStatus('⚠️ '+e.message)}
 };
-$('minersMineBtn').onclick=()=>{showPage('claim');if(!mining)toggleMining();};
+$('minersMineBtn').onclick=()=>{if(!mining)toggleMining();$('minerStatus').textContent=mining?'⛏️ Real mining running — shares credit 0.1 HLF.':'Mining stopped.';};
 const ERRORS={insufficient_balance:'Not enough balance yet — mine more shares (0.1 HLF each), then claim.',
  claim_out_of_range:'Claim must be 0.1–10 HLF.',invalid_hlf_address:'Enter a valid Holoflash address first (create a wallet on the Wallet page).',
  duplicate_claim:'That claim was just submitted — check the Wallet page.',claim_rate_limited:'Too many claims today — try again tomorrow.',
@@ -1649,14 +1709,50 @@ $('sendBtn').onclick=async()=>{
       sendStatus('⚠️ Only '+(spendableSat/1e8).toLocaleString('en-US')+' HLF is spendable now'+(maturing>0?(' — '+maturing.toLocaleString('en-US')+' HLF is still maturing (mining coins need 100 confirmations)'):'')+'. Amount set to Max '+(maxSat/1e8).toLocaleString('en-US')+' HLF — tap Send HLF again to send that, or wait for the rest to mature.');
       return;
     }
-    const tx=HLFWallet.buildSignedTx({wallet:currentWallet,utxos:r.utxos,toAddress:to,
-      amountSat:amountSat,feeRateSatVb:feeRate});
-    const ok=confirm('Send '+(amountSat/1e8)+' HLF to\n'+to+'\nNetwork fee: '+(tx.feeSat/1e8)+' HLF\n\nSigned on your device. This cannot be reversed.');
+    // Large sends (founder: 1,000+ mining coins) cannot fit one tx and
+    // legacy signing is O(n^2) — split into <=60-input parts, each signed
+    // on-device and broadcast in order. Total sent = amountSat exactly.
+    // Server paginates >60 coins (plan_id): fetch each part's coins just
+    // before signing it — the full list is 247KB and tunnels time out.
+    let parts;
+    if(r.plan_id){
+      parts=Array.from({length:r.parts_total},(_,i)=>({planPart:i,
+        utxos:i===0?r.utxos:null,amountSat:i===0?r.part_amount_sat:null}));
+    }else{
+      const coins=(r.utxos||[]).slice().sort((a,b)=>b.amount_sat-a.amount_sat);
+      parts=[]; let remaining=amountSat, ci=0;
+      while(remaining>0){
+        const chunk=[]; let sum=0;
+        while(ci<coins.length&&chunk.length<60){chunk.push(coins[ci]);sum+=coins[ci].amount_sat;ci++;}
+        if(!chunk.length)throw new Error('insufficient_onchain_balance');
+        const feeEst=Math.ceil((10+chunk.length*148+68)*feeRate)+1000;
+        const partAmt=Math.min(remaining,Math.max(0,sum-feeEst));
+        if(partAmt<546)throw new Error('insufficient_onchain_balance_for_fees');
+        parts.push({utxos:chunk,amountSat:partAmt}); remaining-=partAmt;
+      }
+    }
+    const ok=confirm('Send '+(amountSat/1e8)+' HLF to\n'+to+(parts.length>1?('\nIn '+parts.length+' parts (many small mining coins) — keep this page open until done.'):'')+'\n\nSigned on your device. This cannot be reversed.');
     if(!ok){sendStatus('Send cancelled — nothing broadcast.');return}
-    sendStatus('Broadcasting signed transaction…');
-    const res=await api('/api/broadcast',{address:currentWallet.address,rawtx:tx.rawtx});
-    sendStatus('✅ Sent '+(amountSat/1e8)+' HLF. Tx: '+res.txid+' (fee '+(tx.feeSat/1e8)+' HLF). It confirms when the next block is mined.');
-    log('📤 Sent '+(amountSat/1e8)+' HLF tx '+res.txid);
+    let sentSat=0,totalFee=0; const txids=[];
+    for(let p=0;p<parts.length;p++){
+      sendStatus('Signing + broadcasting part '+(p+1)+' of '+parts.length+'… keep page open.');
+      if(r.plan_id&&!parts[p].utxos){
+        const pr=await api('/api/utxos',{address:currentWallet.address,plan_id:r.plan_id,part:p});
+        parts[p].utxos=pr.utxos; parts[p].amountSat=pr.part_amount_sat;
+      }
+      const tx=HLFWallet.buildSignedTx({wallet:currentWallet,utxos:parts[p].utxos,toAddress:to,
+        amountSat:parts[p].amountSat,feeRateSatVb:feeRate});
+      try{
+        const res=await api('/api/broadcast',{address:currentWallet.address,rawtx:tx.rawtx});
+        txids.push(res.txid); sentSat+=parts[p].amountSat; totalFee+=tx.feeSat;
+      }catch(e){
+        sendStatus('⚠️ Part '+(p+1)+' of '+parts.length+' failed: '+friendly(e)+' — already sent '+(sentSat/1e8)+' HLF in '+txids.length+' part(s). Do NOT resend the full amount; check balance first.');
+        log('📤 Partial send '+(sentSat/1e8)+' HLF txs '+txids.join(','));
+        setTimeout(()=>refreshWallet(false),3000); return;
+      }
+    }
+    sendStatus('✅ Sent '+(amountSat/1e8)+' HLF in '+parts.length+' part(s). Tx: '+txids[txids.length-1]+' (fees '+(totalFee/1e8)+' HLF). Confirms when next blocks are mined.');
+    log('📤 Sent '+(amountSat/1e8)+' HLF txs '+txids.join(','));
     setTimeout(()=>refreshWallet(false),3000);
   }catch(e){sendStatus('⚠️ Send failed: '+friendly(e))}finally{$('sendBtn').disabled=false}
 };
@@ -1680,6 +1776,145 @@ try{
   }
 }catch(e){}
 </script>
+
+<script>
+// ===== game13: price/chart, USD, one Claim, wrap flow, connection =====
+(function(){
+const RESERVE='HLVVs1UDzEurHY4LT9crfDHjEqyXxcGbeX';
+const MINT='8zzLhYyRgzfewVZD2a7t9zf2SUDRgQu9g1qd9bsKD5uL';
+const POOL='CHB54ttBQ2sVi711JGD7dSKurNTwnnWX2qcYkg3j35rt';
+let priceUsd=null;
+try{priceUsd=parseFloat(localStorage.getItem('hlf-price-usd'))||null}catch(e){}
+function usd(n){return n>=100?'$'+n.toLocaleString('en-US',{maximumFractionDigits:2}):'$'+n.toFixed(n<1?4:2)}
+function paintPrice(meta){
+  const el=document.getElementById('hlfPrice'); if(!el)return;
+  el.textContent=priceUsd?('$'+priceUsd.toFixed(6)):'—';
+  if(meta)document.getElementById('hlfPriceMeta').innerHTML=meta;
+  paintUsd();
+}
+function paintUsd(){
+  const u=document.getElementById('wUsd'); if(!u)return;
+  const bal=parseFloat((document.getElementById('wBigBal').textContent||'').replace(/[^0-9.]/g,''));
+  u.textContent=(priceUsd&&isFinite(bal))?('≈ '+usd(bal*priceUsd)+' at wrapped price · tiny liquidity, paper value'):'USD estimate loads with live price';
+}
+async function loadPrice(){
+  try{
+    const r=await fetch('https://api.dexscreener.com/latest/dex/pairs/solana/'+POOL,{cache:'no-store'});
+    const j=await r.json(); const p=j.pair||(j.pairs&&j.pairs[0]); if(!p)throw 0;
+    priceUsd=parseFloat(p.priceUsd);
+    try{localStorage.setItem('hlf-price-usd',String(priceUsd))}catch(e){}
+    const ch=p.priceChange&&p.priceChange.h24;
+    paintPrice('<span class="'+(ch>=0?'up':'down')+'">'+(ch>=0?'▲':'▼')+' '+Math.abs(ch||0).toFixed(1)+'% 24h</span> · liquidity $'+Math.round((p.liquidity&&p.liquidity.usd)||0).toLocaleString()+' · tiny liquidity, price can swing hard.');
+  }catch(e){paintPrice(priceUsd?'Last known price · live feed retrying…':'Price feed unavailable — retrying…')}
+}
+loadPrice(); setInterval(loadPrice,60000); setInterval(paintUsd,4000);
+const ct=document.getElementById('chartToggle');
+if(ct)ct.onclick=()=>{
+  const box=document.getElementById('chartBox');
+  if(box.style.display==='none'){
+    if(!box.innerHTML)box.innerHTML='<iframe class="chartFrame" title="wHLF chart" loading="lazy" src="https://dexscreener.com/solana/'+POOL+'?embed=1&theme=dark&trades=0&info=0"></iframe>';
+    box.style.display='block'; ct.textContent='📈 Hide chart';
+  }else{box.style.display='none';ct.textContent='📈 Chart';}
+};
+// Onboarding state
+function paintSteps(){
+  let a=''; try{a=localStorage.getItem('hlf-addr')||''}catch(e){}
+  const s1=document.getElementById('step1'); if(s1)s1.classList.toggle('done',!!a);
+  const s2=document.getElementById('step2'); if(s2)s2.classList.toggle('done',!!a&&(window.S?S.height>0:false));
+}
+setInterval(paintSteps,3000); paintSteps();
+document.getElementById('step1').onclick=()=>showPage('wallet');
+document.getElementById('step2').onclick=()=>showPage('mine');
+document.getElementById('step3').onclick=()=>showPage('wrap');
+// Connection pill (real API outcomes, not decoration)
+const pill=document.querySelector('.live');
+function setConn(ok,label){
+  if(!pill)return; pill.classList.toggle('connOff',!ok);
+  pill.innerHTML='<i></i>'+label;
+}
+window.addEventListener('offline',()=>setConn(false,'OFFLINE'));
+window.addEventListener('online',()=>setConn(true,'LIVE'));
+document.addEventListener('hlf-api-ok',()=>setConn(true,'LIVE'));
+document.addEventListener('hlf-api-fail',()=>setConn(false,'RETRYING'));
+// The ONE Claim button (+ Refresh beside it). Auto-send at 1.0 still runs;
+// Claim lets you request your pending balance early (min 0.1, manual approval).
+const claimBtn=document.getElementById('claimBtn');
+function claimable(){
+  const v=parseFloat((document.getElementById('realBal')||{}).textContent);
+  return isFinite(v)?Math.min(10,Math.floor(v*10)/10):0;
+}
+function paintClaim(){
+  if(!claimBtn)return; const a=claimable();
+  claimBtn.disabled=a<0.1;
+  claimBtn.textContent=a>=0.1?('💰 Claim '+a.toFixed(1)+' HLF'):'💰 Claim (mine 0.1 HLF first)';
+}
+setInterval(paintClaim,2000); paintClaim();
+if(claimBtn)claimBtn.onclick=async()=>{
+  const address=document.getElementById('addr').value.trim();
+  const st=document.getElementById('claimStatus');
+  if(!address){st.textContent='⚠️ Create/restore your wallet first.';return}
+  claimBtn.disabled=true; st.textContent='Checking balance…';
+  try{
+    const b=await api('/api/balance',{address});
+    document.getElementById('realBal').textContent=b.balance_hlf;
+    const amt=Math.min(10,Math.floor(b.balance_hlf*10)/10);
+    if(amt<0.1){st.textContent='Mine a tap block first — claim opens at 0.1 HLF. Auto-send at 1.0 HLF.';return}
+    const r=await api('/api/claim',{address,amount:amt});
+    st.textContent='✅ Claim #'+r.claim_id+' submitted for '+r.amount_hlf+' HLF ('+r.status+'). Paid on-chain after approval.';
+    setTimeout(()=>refreshWallet(false),1500);
+  }catch(e){st.textContent='⚠️ Claim failed: '+friendly(e)}
+  finally{paintClaim()}
+};
+// Wrap flow
+const wPhantom=document.getElementById('wrapPhantom'), wAmt=document.getElementById('wrapAmt'), wStatus=document.getElementById('wrapStatus');
+try{wPhantom.value=localStorage.getItem('hlf-phantom')||''}catch(e){}
+function solOk(a){return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(a)&&a!==RESERVE}
+document.getElementById('wrapBtn').onclick=()=>{
+  const phantom=wPhantom.value.trim();
+  const amt=parseFloat(String(wAmt.value).replace(/,/g,''));
+  if(!solOk(phantom)){wStatus.textContent='⚠️ Paste a valid Phantom Solana address (not your HLF address, not the reserve).';return}
+  if(!isFinite(amt)||amt<10){wStatus.textContent='⚠️ Minimum wrap is 10 HLF.';return}
+  if(amt>400000){wStatus.textContent='⚠️ Max 400,000 HLF per wrap.';return}
+  try{localStorage.setItem('hlf-phantom',phantom);
+      localStorage.setItem('hlf-wrap-request',JSON.stringify({phantom,amount:amt,ts:Date.now()}));}catch(e){}
+  document.getElementById('sendTo').value=RESERVE;
+  document.getElementById('sendAmt').value=String(amt);
+  wStatus.textContent='Sending '+amt.toLocaleString()+' HLF to reserve for Phantom '+phantom.slice(0,6)+'…'+phantom.slice(-4)+' — confirm the send next.';
+  showPage('wallet');
+  setTimeout(()=>{document.getElementById('sendReceiveCard').scrollIntoView({behavior:'smooth'});
+    document.getElementById('sendBtn').click();},450);
+};
+async function solRpc(method,params){
+  const r=await fetch('https://holoflash.app/api/solana-rpc',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+  const j=await r.json(); if(j.error)throw new Error(j.error.message||'rpc'); return j.result;
+}
+async function wrapStats(){
+  const out=document.getElementById('wrapStats'); out.textContent='Checking reserve + supply…';
+  try{
+    const [reserve,supply]=await Promise.all([
+      api('/api/wallet',{address:RESERVE}),
+      solRpc('getTokenSupply',[MINT])]);
+    const sup=supply.value.uiAmount;
+    let mine='—';
+    const phantom=wPhantom.value.trim();
+    if(solOk(phantom)){
+      const accts=await solRpc('getTokenAccountsByOwner',[phantom,{mint:MINT},{encoding:'jsonParsed'}]);
+      mine=accts.value.length?accts.value[0].account.data.parsed.info.tokenAmount.uiAmount:0;
+      mine=Number(mine).toLocaleString('en-US',{maximumFractionDigits:2})+' wHLF';
+    }
+    out.innerHTML='Reserve locked: <b>'+Number(reserve.onchain_balance_hlf).toLocaleString('en-US',{maximumFractionDigits:2})+' HLF</b><br>'+
+      'wHLF supply: <b>'+Number(sup).toLocaleString('en-US',{maximumFractionDigits:2})+'</b> (backed 1:1)<br>'+
+      'Cap room left: <b>'+Math.max(0,500000-sup).toLocaleString('en-US',{maximumFractionDigits:0})+' HLF</b><br>'+
+      'Your Phantom: <b>'+mine+'</b>';
+  }catch(e){out.textContent='⚠️ Status check failed: '+friendly(e)+' Tap Refresh status again.'}
+}
+document.getElementById('wrapRefreshBtn').onclick=wrapStats;
+try{const req=JSON.parse(localStorage.getItem('hlf-wrap-request')||'null');
+  if(req)wStatus.textContent='Last wrap request: '+Number(req.amount).toLocaleString()+' HLF → Phantom '+String(req.phantom).slice(0,6)+'…'+String(req.phantom).slice(-4)+'. After 6 confirmations it is minted manually — check status below.';
+}catch(e){}
+})();
+</script>
 <script>
 // ---- No-zoom (game-app style) + self-update ----
 // Nick's iPhone still zoomed after touch-action:manipulation alone:
@@ -1687,7 +1922,7 @@ try{
 // so kill double-tap zoom in JS too. Single taps, scrolling, inputs,
 // buttons and links are untouched (coin mining fires on pointerdown).
 (function(){
-  var BUILD='wallet11', lastTouchEnd=0, interacted=false;
+  var BUILD='game13', lastTouchEnd=0, interacted=false;
   ['pointerdown','keydown','input'].forEach(function(ev){
     document.addEventListener(ev,function(){interacted=true;},{passive:true,capture:true});
   });
